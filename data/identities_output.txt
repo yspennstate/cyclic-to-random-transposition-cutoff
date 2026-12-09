@@ -1,0 +1,54 @@
+(a) n m dim H_m  sum_nu f^nu dim(n-m,nu)
+6 2 19 19
+7 2 29 29
+7 3 104 104
+8 3 191 191
+8 4 641 641
+(b) n m sign max|P f - G f| over H_m and all active sites
+7 2 0 2.3e-16
+7 2 1 2.4e-16
+8 3 0 4.2e-16
+8 3 1 4.3e-16
+8 4 0 4.5e-16
+8 4 1 4.5e-16
+(c) n m sign max|Q_unexpanded - Q_expanded|  max|S Q - Q S|
+6 2 0 0.0e+00 0.0e+00
+6 2 1 0.0e+00 0.0e+00
+6 3 0 1.4e-17 0.0e+00
+6 3 1 0.0e+00 0.0e+00
+7 3 0 0.0e+00 0.0e+00
+7 3 1 0.0e+00 0.0e+00
+(d) n m sign H max relative error of beta^H Q_1..Q_H F against P_1..P_H f on distinct rows
+6 2 0 12 5.5e-13
+6 2 1 12 2.1e-14
+7 3 0 14 8.0e-12
+7 3 1 14 6.6e-14
+(e) n m sign max|K^* - Psi^{-1} K_reflected Psi|  (H = n+3 steps from phase 2)
+7 2 0 1.4e-17
+7 2 1 4.3e-19
+7 3 0 2.6e-18
+7 3 1 8.1e-20
+(f) n m sign ||K|_{H_m}||_op / rho^{mH}, H = 4n
+8 2 0 360.924
+8 2 1 6.952
+9 2 0 155.114
+9 2 1 3.596
+10 2 0 77.430
+10 2 1 1.867
+8 3 0 2837584.727
+8 3 1 432880.207
+9 3 0 554687.121
+9 3 1 16868.475
+(g) n m sign ||G_sweep||_HS^2 (positive kernel, self term +2/n when signed)
+8 1 0 0.1686
+8 1 1 0.0048
+8 2 0 0.0459
+8 2 1 0.0034
+8 3 0 0.0195
+8 3 1 0.0038
+10 1 0 0.1712
+10 1 1 0.0045
+10 2 0 0.0432
+10 2 1 0.0025
+10 3 0 0.0156
+10 3 1 0.0019

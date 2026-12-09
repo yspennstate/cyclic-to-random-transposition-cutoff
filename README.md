@@ -1,0 +1,7 @@
+# Cutoff for the cyclic-to-random transposition shuffle
+
+Yitzchak Shmalo
+
+In the cyclic-to-random shuffle of n cards, at step t the card in position t mod n is exchanged with the card in a uniformly random position. Let zeta=x+iy be the root of e^z=1+z with the smallest positive imaginary part, and put a=1+x~3.0888. We prove that the shuffle has total variation cutoff at nlog n/(2a)~0.16187 nlog n steps with a window of order n. This answers a question of Mossel, Peres and Sinclair (FOCS 2004), whose lower bound has this location. The upper bound is proved by Fourier analysis on the symmetric group. The upper bound combines three estimates: a bound on the one-card transition density that is uniform in n, obtained from the explicit one-card spectrum; a bound on the Hilbert-Schmidt norm of one complete sweep on each representation level, which rests on the Goldstein-Moews multiplicity bound for exchange shuffles; and a tensor expansion that transfers the one-card decay rate to every level m<= n^4/5 of ordered m-tuples. For the lower bound we use the Mossel-Peres-Sinclair test function together with a martingale bound on its variance.
+
+`main.tex` and `main.pdf` are the paper. The scripts in `code/` (`collision.py`, `constants.py`, `identities.py`, `onecard.py`) use only the Python standard library unless stated, and produce the files in `data/`; each remark in the paper that quotes a number names the script behind it.

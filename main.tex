@@ -1,665 +1,1849 @@
-\documentclass[11pt]{amsart}
-
-\usepackage[margin=1in]{geometry}
+\documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{microtype}
-\usepackage{hyperref}
-\usepackage{xurl}
-
-\newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}
+\usepackage[hidelinks]{hyperref}
+\setlength{\textwidth}{432pt}
+\setlength{\textheight}{630pt}
+\setlength{\oddsidemargin}{\dimexpr(\paperwidth-\textwidth)/2-1in\relax}
+\setlength{\evensidemargin}{\oddsidemargin}
+\setlength{\topmargin}{\dimexpr(\paperheight-\textheight)/2-1in-\headheight-\headsep-8pt\relax}
+\setlength{\emergencystretch}{2em}
+\newcommand{\symbolrow}[2]{\par\noindent
+  \parbox[t]{.365\linewidth}{\raggedright #1}\hfill
+  \parbox[t]{.61\linewidth}{\raggedright #2}\par\smallskip}
+\newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
-
-\newcommand{\Pb}{\mathbb{P}}
-\newcommand{\Var}{\operatorname{Var}}
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\Z}{\mathbb{Z}}
-\newcommand{\C}{\mathbb{C}}
 \newcommand{\TV}{\mathrm{TV}}
-\newcommand{\HS}{\mathrm{HS}}
-\newcommand{\op}{\mathrm{op}}
-\newcommand{\sgn}{\operatorname{sgn}}
-\renewcommand{\Re}{\operatorname{Re}}
-\renewcommand{\Im}{\operatorname{Im}}
-
-\title[Cutoff for the cyclic-to-random transposition shuffle]{Cutoff for the cyclic-to-random transposition shuffle}
-
-\author{Yitzchak Shmalo}
-\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
-\email{yitzchak.shmalo@mail.huji.ac.il}
-
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Rea}{\operatorname{Re}}
+\title{Cutoff for cyclic-to-random transpositions}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia (BRAG Research Partnership).}}
+\hypersetup{pdftitle={Cutoff for cyclic-to-random transpositions}}
+\date{}
 \begin{document}
-
-\begin{abstract}
-In the cyclic-to-random shuffle of $n$ cards, at step $t$ the card in position $t \bmod n$ is exchanged with the card in a uniformly random position. Let $\zeta=x+iy$ be the root of $e^{z}=1+z$ with the smallest positive imaginary part, and put $a=1+x\approx3.0888$. We prove that the shuffle has total variation cutoff at $n\log n/(2a)\approx0.16187\,n\log n$ steps with a window of order $n$. This answers a question of Mossel, Peres and Sinclair (FOCS 2004), whose lower bound has this location. The upper bound is proved by Fourier analysis on the symmetric group. The upper bound combines three estimates: a bound on the one-card transition density that is uniform in $n$, obtained from the explicit one-card spectrum; a bound on the Hilbert--Schmidt norm of one complete sweep on each representation level, which rests on the Goldstein--Moews multiplicity bound for exchange shuffles; and a tensor expansion that transfers the one-card decay rate to every level $m\le n^{4/5}$ of ordered $m$-tuples. For the lower bound we use the Mossel--Peres--Sinclair test function together with a martingale bound on its variance.
-\end{abstract}
-
 \maketitle
 
-\section{Introduction}
+\begin{abstract}
+At each step the cyclic-to-random transposition shuffle swaps the
+card at the next site, in cyclic order, with the card at a uniform
+site. We prove that this shuffle on \(n\) cards has
+full-deck total-variation cutoff at \(n\log n/[2(1+\Rea\zeta)]\),
+where \(\zeta\) is the root of \(e^z=1+z\) with least positive
+imaginary part. The cutoff window has order \(n\). The upper bound uses a Fourier estimate
+on centered functions of distinct tuples and a one-card norm
+adapted to the leading conjugate pair of eigenvalues. Recording exchanges at
+occupied sites bounds each row after one sweep. Together these
+estimates give summable Fourier tails throughout the cutoff window.
+For every growing number \(k\) of tracked cards, the worst-case
+joint position law has cutoff at \(n\log k/[2(1+\Rea\zeta)]\)
+with a window of order \(n\). After the first sweep we also obtain
+two-sided bounds for the worst-case relative entropy at every time.
+\end{abstract}
 
-Let $n\ge3$. A deck of $n$ cards occupies the positions $\Z_n=\{0,1,\dots,n-1\}$. At step $t=0,1,2,\dots$ the \emph{cyclic-to-random shuffle} exchanges the card in position $\ell_t=t\bmod n$ with the card in position $R_t$, where $R_0,R_1,\dots$ are independent and uniform on $\Z_n$ (nothing happens if $R_t=\ell_t$). The shuffle is due to Thorp~\cite{Thorp65}; Aldous and Diaconis posed the problem of its mixing time~\cite{AD86}, and Mironov used it as a model of the key scheduling of the stream cipher RC4~\cite{Mir02}; see~\cite[Section~1]{MPS04b}. Let $\mu_t$ be the law of the arrangement after $t$ steps, started from a fixed arrangement, let $U$ be the uniform law on arrangements, and let
-\[
- d_n(t)=\|\mu_t-U\|_{\TV}=\max_{A}|\mu_t(A)-U(A)|.
-\]
-It does not depend on the starting arrangement (Section~\ref{sec:prelim}). Let $\zeta=x+iy$ be the root of $e^{z}=1+z$ with the smallest positive imaginary part. Numerically $\zeta=2.088843015613+7.461489285654\,i$, and $y$ lies in $(2\pi+\pi/4,2\pi+\pi/2)$ (Lemma~\ref{lem:roots}). Put
-\[
- a=1+x\approx 3.088843015613,\qquad t_n=\frac{n\log n}{2a}\approx 0.161872907581\, n\log n .
-\]
-For probability measures $\mu,\nu$ on a finite set write $\chi^2(\mu,\nu)=\sum_g(\mu(g)-\nu(g))^2/\nu(g)$.
+\section{Statement}
 
-\begin{theorem}\label{thm:main}
-There is an absolute constant $C$ such that for every real $c$,
-\begin{align}
- \limsup_{n\to\infty}\chi^2\big(\mu_{\lfloor t_n+cn\rfloor},U\big)&\le 2\big(\exp(Ce^{-2ac})-1\big),\label{eq:upper}\\
- \liminf_{n\to\infty} d_n\big(\lfloor t_n+cn\rfloor\big)&\ge \frac{1}{1+Ce^{2ac}}.\label{eq:lower}
-\end{align}
-Consequently $\limsup_n d_n(\lfloor t_n+cn\rfloor)\le\frac12\big(2(\exp(Ce^{-2ac})-1)\big)^{1/2}$, which tends to $0$ as $c\to\infty$, while the right side of~\eqref{eq:lower} tends to $1$ as $c\to-\infty$. In particular, for every $0<\eta<1$,
+Let \(D_n=\{0,\ldots,n-1\}\), with arithmetic modulo \(n\), and let
+\(S_n\) be the symmetric group on \(D_n\). The elements of \(D_n\) are
+called sites, and the position of a card is the site it occupies.
+At step \(s+1\) swap the cards at site \(s\bmod n\) and at a fresh
+uniform site of \(D_n\), leaving the deck unchanged if the two sites
+agree. Subtracting \(t\bmod n\) from all sites at time \(t\) makes the
+walk homogeneous. Let
+\(\mu\) be the law of its increment, a swap \((0,J)\) followed by
+\(R:x\mapsto x-1\), where \(J\) is uniform. Write \(\mu^{*t}\) for the
+law after \(t\) independent increments from the identity, and \(U\)
+for the uniform law on \(S_n\). The variation distance is
+\(d_n(t)=\|\mu^{*t}-U\|_{\TV}=\frac12\sum_{g\in S_n}|\mu^{*t}(g)-U(g)|\).
+Starting at another deck translates the law and preserves this distance.
+It is nonincreasing by stationarity and contraction. Write
+\(t_n(\epsilon)=\min\{t\ge0:d_n(t)\le\epsilon\}\), with integer times.
+One sweep consists of \(n\) steps. A sweep can realize the identity
+and every transposition, so its chain is irreducible and aperiodic.
+
+For random transpositions, where both positions are uniform,
+Diaconis and Shahshahani proved cutoff at \(\frac12 n\log n\)
+\cite{diaconisshahshahani}. The cyclic-to-random shuffle replaces one
+uniform position by a deterministic scan; it is the shuffle in the
+key schedule of the RC4 cipher, where Mironov showed that order
+\(n\log n\) steps suffice \cite{mironov}. Mossel, Peres and Sinclair
+establish the order \(n\log n\), with the lower bound
+\(n\log n/|1+\zeta|\), and expect cutoff at a coefficient they leave
+undetermined \cite{mps}. Ganapathy and, independently, Saloff-Coste
+and Z\'u\~niga give the upper bound \(n\log n+O(n)\)
+\cite{ganapathy,saloffzuniga}. The cutoff question appears in Levin
+and Peres \cite[Chapter 26, Question 6(a)]{lp}. Cutoff is known for
+the cyclic adjacent transposition shuffle \cite{namnestoridi}, where
+the scan exchanges neighbors rather than a scanned and a random
+position. Goldstein and Moews show that after one sweep the identity is
+the most likely arrangement for large \(n\) \cite{goldsteinmoews}.
+Pinsky computes the limiting density of a card's position after one
+sweep \cite{pinsky}, and Pymar studies the mixing of a subset of the
+cards for semi-random transposition shuffles \cite{pymar}. Arfaee and
+Nestoridi study shuffles generated by sums of Jucys--Murphy elements
+\cite{arfaaenestoridi}.
+
+Since \(|1+\zeta|\approx8.08\), the two known coefficients differ by
+a factor of about eight. Section~\ref{sec:lower} raises the lower
+coefficient to \(1/[2(1+\Rea\zeta)]\approx0.162\) with the
+eigenfunction statistic of \cite[Section 2.3]{mps}, and the upper bound of Theorem~\ref{th:full-cutoff}
+matches it. We prove that the shuffle has cutoff at this time, with
+a window of order \(n\).
+
+\begin{theorem}\label{th:full-cutoff}
+Let \(\zeta\) be the root of \(e^z=1+z\) with least positive imaginary
+part and put \(v=\Rea\zeta\) and \(\gamma=1+v\). For every fixed
+\(0<\epsilon<1\),
 \[
- \lim_{n\to\infty}d_n\big(\lfloor(1-\eta)t_n\rfloor\big)=1,\qquad \lim_{n\to\infty}d_n\big(\lceil(1+\eta)t_n\rceil\big)=0,
+ \frac{n\log n}{2\gamma}-O_\epsilon(n)\le t_n(\epsilon)
+ \le \frac{n\log n}{2\gamma}+O_\epsilon(n).
 \]
-so the shuffle has total variation cutoff at $t_n$ with a window of order $n$.
+In particular the full-deck shuffle has total-variation cutoff with
+a window of order \(n\). More precisely,
+\[
+ \limsup_{n\to\infty}\chi^2
+ \bigl(\mu^{*\lceil n\log n/(2\gamma)+cn\rceil},U\bigr)
+ \le \exp(C e^{-2\gamma c})-1
+\]
+for every fixed real \(c\) and some absolute \(C\).
+Sampling only at full sweeps preserves cutoff, with times in
+transposition units rounded up to the next sweep.
 \end{theorem}
 
-\begin{corollary}\label{cor:constant}
-The cutoff constant $C^*$ in the question of Mossel, Peres and Sinclair~\cite[Section~4, item~1]{MPS04b} exists and equals $(2|\Re\zeta+1|)^{-1}=1/(2a)$ for the root $\zeta$ fixed above. In~\cite{MPS04b}, $\zeta$ denotes any nonzero root of $e^z=1+z$; by Lemma~\ref{lem:roots}(i), $\zeta$ and $\bar\zeta$ are the nonzero roots with the smallest real part, they give the strongest of the Mossel--Peres--Sinclair lower bounds, and $\zeta$ is the root evaluated in~\cite[Remark after Theorem~1.1]{MPS04b}. For every other nonzero root $z$, $(2|\Re z+1|)^{-1}<C^*$. Moreover the window cannot be shortened: with $t_{\mathrm{mix}}(\varepsilon)=\min\{t:d_n(t)\le\varepsilon\}$,
+Numerically \(\zeta\approx2.0888+7.4615i\), so \(1/(2\gamma)\approx0.1619\).
+In words, the deck stays far from
+uniform until about \(0.1619\,n\log n\) steps have been made,
+and a further \(O(n)\) steps, a bounded number of sweeps,
+bring it close to uniform. This settles the cutoff question for
+this shuffle raised by Mossel, Peres and Sinclair \cite{mps} and
+recorded by Levin and Peres \cite[Chapter 26, Question 6(a)]{lp}.
+
+For probability laws \(\sigma,\tau\) on a finite set with \(\tau>0\), the
+chi-squared distance is \(\chi^2(\sigma,\tau)=\sum_x\tau(x)(\sigma(x)/\tau(x)-1)^2\).
+The notation \(\|\cdot\|\) denotes counting Hilbert-space or operator norm,
+over complex scalars unless specified otherwise, and \(\|\cdot\|_{\mathrm{HS}}\)
+denotes Hilbert--Schmidt norm. All constant bounds are uniform in the
+indices in their stated ranges, for sufficiently large \(n\).
+
+\paragraph{Proof outline.}
+The lower bound is in Section~\ref{sec:lower}.
+A leading one-card eigenfunction gives a score whose initial mean
+is of order \(n\), whose standard deviation is \(O(\sqrt n)\), and
+whose mean decays in modulus by a factor
+\(\exp(-\gamma/n+O(n^{-2}))\) at each step. This identifies the
+candidate cutoff time.
+
+For the upper bound, group the Fourier
+terms by the number \(k\) of boxes outside a longest row or column;
+the terms with a given \(k\) form a layer.
+Section~\ref{sec:large} treats large \(k\).
+One full sweep bounds the total squared density by \(\exp(O(n))\).
+For \(k\) above a sufficiently large multiple of \(n/\log n\),
+the operator norm then gives enough decay.
+
+Sections~\ref{sec:tuples} and~\ref{sec:tensor} treat smaller \(k\).
+The action on ordered distinct \(k\)-tuples
+captures the required representations with multiplicities. After
+accounting for these multiplicities, each layer costs at most
+\(\binom nk\) times a squared Hilbert--Schmidt norm. The first sweep
+is bounded row by row. A site that is occupied when it is scanned
+must be one of the starting sites. The exchanges at these sites
+determine the final order of labels relative to indices that ignore
+exchanges. A prescribed terminal tuple then forces
+a choice at each of its sites. This bounds each squared row norm
+of the normalized sweep by \([C(1+k^2/n)/n]^k\).
+
+The later steps are bounded in operator norm.
+The scalar removed by normalization supplies decay at rate at
+least \(k/n\). An adapted one-card inner product supplies the
+additional rate \(vk/n\). The key estimate bounds the error in
+the logarithm of the one-step norm by \(O((k/n)^2)\). It uses the
+vanishing of tuple functions on repeated sites and the precise
+norm loss in the one-card operator. Over \(O(n\log n)\) steps the
+error is only \(O(k)\) in this range, and the resulting
+layer bound has a summable tail at every fixed window offset.
+
+Section~\ref{sec:tracked} applies these estimates to \(k\) tracked
+cards. Section \ref{sec:entropy} gives a second proof of the upper bound
+and a uniform estimate for relative entropy. A partial exchange
+count bounds each squared row norm of the unnormalized sweep by
+\(n^{-k}\exp(O(k^2/n))\) in every degree.
+
+\section{The one-card spectrum}\label{sec:spectrum}
+
+This section finds the eigenvalues of the walk of one card. The
+largest nontrivial ones are a conjugate pair near \(1-(1+\zeta)/n\),
+and over one sweep every other nontrivial eigenvalue is smaller by a
+fixed factor.
+
+Write \(b=1/n\), \(a=1-b\), and let \(P\) be the Markov operator on
+functions of the location of one card in rotating coordinates. Its
+rows are
 \[
- \lim_{\varepsilon\downarrow0}\ \liminf_{n\to\infty}\frac{t_{\mathrm{mix}}(\varepsilon)-t_{\mathrm{mix}}(1/2)}{n}=\infty .
+ P(0,y)=b,\qquad P(x,y)=a{\bf1}_{y=x-1}+b{\bf1}_{y=n-1}
+ \quad (x>0).
 \]
-\end{corollary}
+Here \({\bf1}\) denotes an indicator. The kernel is doubly stochastic.
+Throughout, \(\Pi\) denotes the projection onto the constants with
+respect to the uniform probability. The centered space is \(V=(I-\Pi)\mathbb C^{D_n}\).
+Mossel, Peres and Sinclair identify the finite eigenvalue equation
+and the expansion at any fixed nonzero root of \(e^z=1+z\)
+\cite[Equation (6) and Lemma 2.2]{mps}.
 
-\subsection*{Prior work}
-Mironov proved an upper bound of order $n\log n$ by a strong uniform time~\cite{Mir02}, as described in~\cite[Section~1]{MPS04b}. Mossel, Peres and Sinclair proved that the mixing time is of order $n\log n$ and that every \emph{semi-random transposition shuffle} (one hand chooses positions by an arbitrary rule, the other uniformly) mixes in $O(n\log n)$ steps~\cite[Theorems~1.1 and~1.2]{MPS04b}. Their lower bound comes from an explicit eigenfunction of the motion of one card and a test function built from it. The arXiv version~\cite[Theorem~1.1]{MPS04a} gives the lower bound $(1+o(1))\,n\log n/|1+\zeta|\approx0.1238\,n\log n$. The FOCS version~\cite[Theorem~1.1 and the Remark after it]{MPS04b} improves this to the location of the present theorem: $\tau(0.0095)\ge(0.161+o(1))\,n\log n$, where $\tau(\varepsilon)$ is the time to reach total variation distance $\varepsilon$. They note that the same bound holds for $\tau(\varepsilon)$ for all small $\varepsilon$, conjecture cutoff at some $C^*n\log n$, and ask whether $C^*=(2|\Re\zeta+1|)^{-1}$~\cite[Section~4, item~1]{MPS04b}. According to Pymar~\cite[Section~1]{Pym13}, Saloff-Coste and Z\'u\~niga~\cite{SCZ07} and, independently, Ganapathy~\cite{Gan07} showed that every semi-random transposition shuffle mixes within $n\log n$ steps. Pymar proved that $k$ marked cards of the cyclic-to-random shuffle reach total variation distance $1/4$ within $0.5006\,n(\log k+C)$ steps when $k=o((n/\log n)^{1/2})$~\cite[Theorem~2]{Pym13}; he also recorded that whether and when cutoff occurs for this shuffle was open. Pinsky computed the limiting distribution of the position of one card after one round of this shuffle, which is the second of the two shuffles in~\cite{Pin12}, and independently so did Pymar (see~\cite[Section~1]{Pym13}). For the card-cyclic-to-random \emph{insertion} shuffle, Morris, Ning and Peres proved pre-cutoff, with lower bound $(1/(2a)-o(1))\,n\log n$ (\cite[Theorem~1 and the Remark after Theorem~2]{MNP14}, numbering of the arXiv version); the preprint~\cite{Shm26} raises the lower constant to $1/(2x)\approx0.2394$, so if that bound holds the insertion shuffle mixes strictly later than the transposition shuffle. Whether the insertion shuffle has cutoff is open (Problem~\ref{prob:insertion} below). For the cyclic adjacent transposition shuffle, Nam and Nestoridi proved cutoff~\cite{NN19}.
-
-\subsection*{What is new}
-Before this paper the mixing time of the cyclic-to-random shuffle was known to be of order $n\log n$. A lower bound at $t_n$ was known for total variation level $0.0095$ (and, as noted in~\cite{MPS04b}, for all small fixed levels), and the best upper bound was $n\log n$. The new result is the matching upper bound~\eqref{eq:upper}, and with it the existence of cutoff and the value $C^*=1/(2a)$. The bound holds already at $t_n+O(n)$, so the window has order $n$. On the lower side we replace the second-moment bound $\E|F_t|^2\le(\kappa_n^{2t}+(12t+n)/n^2)\|f\|_\infty^4$ of~\cite[Lemma~2.7]{MPS04b}, whose term $\kappa_n^{2t}\|f\|_\infty^4$ is of the same order as the squared mean $\kappa_n^{2t}\|f\|_2^4$ and therefore yields only a fixed total variation level, by a variance bound of order $1/n$ obtained from the martingale decomposition of Wilson~\cite{Wil04}, as Mossel, Peres and Sinclair already suggested~\cite[Section~1]{MPS04b}. This upgrades the Mossel--Peres--Sinclair lower bound from a fixed small level to the full statement~\eqref{eq:lower}, which tends to $1$ as $c\to-\infty$ and is positive for every $c$. The proof of~\eqref{eq:upper} has three ingredients. The first is a bound $\sup_{i,j}|nM^t(i,j)-1|\le C\kappa_n^t$ for the one-card chain, uniform in $n$ for $t\ge4n$ (Proposition~\ref{prop:onecard}). The second is a bound $C^m$ on the squared Hilbert--Schmidt norm of one complete sweep on level $m$ of ordered tuples (Proposition~\ref{prop:sweep}); it rests on the multiplicity bound of Goldstein and Moews~\cite{GM03}. The third is a tensor expansion of the sweep operators on harmonic tuple functions. It shows that blocks of up to $(\log n)/128$ sweeps contract level $m\le n^{4/5}$ at the rate $\kappa_n^{m}$ per step, up to a factor $C^m$ per block (Proposition~\ref{prop:block}).
-
-\subsection*{Outline}
-Section~\ref{sec:prelim} collects the Fourier-analytic facts. Section~\ref{sec:onecard} bounds the density of the position of a single card, Section~\ref{sec:harmonic} proves the star rule on harmonic tuple functions, Section~\ref{sec:block} estimates the law of a block of consecutive cards, and Section~\ref{sec:sweep} bounds the distance to uniformity after one sweep of the deck. Sections~\ref{sec:upper} and~\ref{sec:lower} prove~\eqref{eq:upper} and~\eqref{eq:lower}, and Section~\ref{sec:proofmain} completes the proofs.
-
-\section{Preliminaries}\label{sec:prelim}
-
-\subsection{The shuffle as a random walk}
-We label the cards by $\Z_n$ and record an arrangement as the permutation $\sigma\in S_n$ of $\Z_n$ with $\sigma(c)=$ position of card $c$. For $\ell,r\in\Z_n$ let $(\ell\,r)$ be the transposition of $\ell$ and $r$, with $(\ell\,\ell)=\mathrm{id}$, and let $\nu_\ell$ be the uniform probability measure on $\{(\ell\,r):r\in\Z_n\}$. Step $t$ replaces $\sigma$ by $(\ell_t\,R_t)\circ\sigma$. Started from $\sigma_0$, the arrangement after $t$ steps has law $\mu_t*\delta_{\sigma_0}$, where
+\begin{lemma}\label{lem:spectrum}
+For \(n\ge2\), the eigenvalues of \(P\) are \(0,1\) and the numbers
+\(a/r\) for the roots \(r\ne1\) of
 \[
- \mu_t=\nu_{\ell_{t-1}}*\nu_{\ell_{t-2}}*\cdots*\nu_{\ell_0},\qquad (\mu*\nu)(g)=\sum_{h}\mu(gh^{-1})\nu(h).
+ r^n-nr+n-1=0.
 \]
-Right translation by $\sigma_0$ and inversion preserve $U$ and total variation distance, so $d_n(t)=\|\mu_t-U\|_{\TV}$ for every start, and we may describe arrangements by $\sigma$ or by $\sigma^{-1}$. Since $\mu_{t+1}-U=\nu_{\ell_t}*(\mu_t-U)$ and convolution with a probability measure does not increase the $\ell^1$ norm, $d_n(t)$ is nonincreasing in $t$.
-
-\subsection{Fourier transform}
-For an irreducible unitary representation $\rho_\lambda$ of $S_n$, indexed by a partition $\lambda\vdash n$, of dimension $d_\lambda$, and a signed measure $\mu$ on $S_n$, put $\hat\mu(\lambda)=\sum_g\mu(g)\rho_\lambda(g)$. Then $\widehat{\mu*\nu}=\hat\mu\hat\nu$. Write $\check\mu(g)=\mu(g^{-1})$; then $\hat{\check\mu}(\lambda)=\hat\mu(\lambda)^*$. Let $\lambda'$ denote the conjugate partition and $\lambda_1,\lambda_1'$ the lengths of the first row and the first column.
-
-\begin{lemma}[Upper bound lemma]\label{lem:plancherel}
-For every probability measure $\mu$ on $S_n$,
+For these roots \(x\mapsto r^x-1\) is an eigenfunction. For all
+sufficiently large \(n\), the largest-modulus nontrivial eigenvalues
+are a simple conjugate pair \(\lambda_n,\overline{\lambda_n}\), with
 \[
- 4\|\mu-U\|_{\TV}^2\le\chi^2(\mu,U)=\sum_{\lambda\ne(n)}d_\lambda\|\hat\mu(\lambda)\|_{\HS}^2,\qquad 1+\chi^2(\mu,U)=n!\sum_g\mu(g)^2 .
+ \lambda_n=1-\frac{1+\zeta}{n}+O(n^{-2}).
 \]
+There is an \(R_0<e^{-\gamma}\), independent of \(n\), such that
+every other nontrivial eigenvalue \(\lambda\) satisfies
+\(|\lambda|^n<R_0\) for all sufficiently large \(n\).
 \end{lemma}
 
 \begin{proof}
-This is the upper bound lemma of Diaconis and Shahshahani~\cite{DS81}, see~\cite[Chapter~3]{Dia88}. The equality is the Plancherel formula $n!\sum_g|h(g)|^2=\sum_\lambda d_\lambda\|\hat h(\lambda)\|_{\HS}^2$ applied to $h=\mu-U$, for which $\hat h((n))=0$ and $\hat h(\lambda)=\hat\mu(\lambda)$ otherwise. The inequality is Cauchy--Schwarz: $2\|\mu-U\|_{\TV}=\sum_g|h(g)|\le(n!\sum_g|h(g)|^2)^{1/2}$.
-\end{proof}
+We first match the eigenvalues with the roots and then locate the
+roots after a change of variable.
+If \(r\ne1\) is a root, it is nonzero and satisfies
+\(\sum_{j=1}^{n-1} r^j=n-1\). Hence
+\(f(x)=r^x-1\) has uniform mean zero and \(Pf(0)=0\).
+For \(x>0\), using \(r^n-1=n(r-1)\) gives
+\(a f(x-1)+b f(n-1)=(a/r) f(x)\).
+The root at \(1\) is double. Every other root is simple, since a
+common root of the polynomial and its derivative satisfies
+\(r^{n-1}=1\), which forces \(r=1\). The geometric sum shows that
+\(|r|>1\) for \(r\ne1\): on the closed unit disk the sum can equal
+\(n-1\) only when every summand is \(1\). The constants and the
+nonzero vector taking value \(n-1\) at \(n-1\) and \(-1\) elsewhere
+give eigenvalues \(1\) and \(0\). These \(n\) distinct eigenvalues
+exhaust the spectrum. The centered eigenvalues are \(0\) at \(n=2\),
+\(0,-1/3\) at \(n=3\), and \(0,(-1\pm i\sqrt{2})/4\) at \(n=4\).
 
-\begin{lemma}[Content bound]\label{lem:content}
-For every $\ell\in\Z_n$ and $\lambda\vdash n$, the matrix $\hat\nu_\ell(\lambda)$ is Hermitian and
+Put \(z=n(r-1)\). The transformed polynomial
 \[
- \|\hat\nu_\ell(\lambda)\|_{\op}\le\frac{\max(\lambda_1,\lambda_1'-2)}{n}.
+ h_n(z)=(1+z/n)^n-1-z
 \]
-\end{lemma}
+converges to \(h(z)=e^z-1-z\), locally uniformly with error \(O(n^{-1})\).
+On a fixed disk about \(0\), \(h_n(z)/z^2\), with its removable
+singularity filled in, converges uniformly to \(h(z)/z^2\) by
+Cauchy's integral formula. Since the latter has value \(1/2\) at
+\(0\), a fixed neighborhood of \(0\) contains no nonzero zeros
+of \(h_n\) for large \(n\). Every nonzero zero of \(h\) is simple,
+as \(h'(z)=z\) at such a zero.
 
-\begin{proof}
-The matrix is Hermitian because transpositions are involutions and $\rho_\lambda$ is unitary. Conjugating by $\rho_\lambda(g)$ with $g(\ell)=n-1$ maps $\hat\nu_\ell(\lambda)$ to $\hat\nu_{n-1}(\lambda)=\frac1n(I+\rho_\lambda(X))$, where $X=\sum_{k<n-1}(k\;\,n-1)$ is the last Young--Jucys--Murphy element. By the theorem of Jucys~\cite{Juc74} and Murphy~\cite{Mur81}, in the form of Okounkov and Vershik~\cite[Theorem~5.8]{VO05}, the eigenvalues of $\rho_\lambda(X)$ are contents (column index minus row index) of boxes of the diagram of $\lambda$. These lie in $[-(\lambda'_1-1),\lambda_1-1]$, so every eigenvalue $(1+\text{content})/n$ has absolute value at most $\max(\lambda_1,\lambda_1'-2)/n$.
+Each nonzero root \(z\) has positive real part, because
+\(1=\int_0^1 e^{sz}\,ds\) is impossible for \(\Rea z<0\) by the
+triangle inequality, and equality for \(\Rea z=0\) forces the
+integrand to have constant argument, hence \(z=0\).
+There is no real nonzero root by strict convexity on the real axis.
+Write a root in the upper half-plane as \(z=v+iy\) with \(y>0\).
+The real and imaginary equations give
+\(y\in(2j\pi,2j\pi+\pi/2)\) for some integer \(j\ge0\) and
+\[
+ v=y\cot y-1=\log(y/\sin y).
+\]
+The interval for \(j=0\) has \(y\cot y<1\). For each \(j\ge1\),
+the difference \(y\cot y-1-\log(y/\sin y)\) goes from \(+\infty\)
+to a negative value and has derivative
+\[
+ -\frac{(y-\sin y\cos y)^2+\sin^4 y}{y\sin^2 y}<0.
+\]
+There is one root per interval. Their real parts strictly increase
+with \(y\), since \(y^2=e^{2v}-(1+v)^2\) and the right side is strictly
+increasing for \(v>0\). In particular the first conjugate pair
+strictly minimizes the real part among nonzero roots.
+
+Rouch\'e's theorem gives one zero \(z_n\) of \(h_n\) near \(\zeta\)
+and \(z_n=\zeta+O(n^{-1})\) by simplicity and uniform approximation.
+Its conjugate is the root near \(\overline\zeta\). These give the
+stated expansion and \(\lambda_n^n\to e^{-1-\zeta}\).
+Choose \(R_0\) strictly between \(e^{-1-\Rea\zeta_2}\) and
+\(e^{-\gamma}\), where \(\zeta_2\) is the second root with positive
+imaginary part. If \(|a/r|^n\ge R_0\), then
+\[
+ |z|=|r^n-1|\le 1+R_0^{-1}.
+\]
+Any subsequential limit of such \(z\)'s is a nonzero zero of \(h\).
+Along this subsequence \(|a/r|^n\) tends to \(e^{-1-\Rea z}\), so that
+limit root must be \(\zeta\) or \(\overline\zeta\). Uniqueness of the
+nearby finite-\(n\) roots proves the separation.
 \end{proof}
 
-\subsection{Ordered tuples}\label{sec:tuples}
-For $1\le m\le n-1$ let $I_m$ be the set of $m$-tuples $x=(x_1,\dots,x_m)$ of \emph{distinct} positions. Think of $x$ as the positions of $m$ marked cards $1,\dots,m$. The group $S_n$ acts by $gx=(g(x_1),\dots,g(x_m))$, and $(\pi(g)f)(x)=f(g^{-1}x)$ defines a unitary representation on $L^2(I_m)$ with counting measure. For a signed measure $\nu$ put $\pi(\nu)=\sum_g\nu(g)\pi(g)$. For $\ell\in\Z_n$ let
+\section{A uniform one-card bound}\label{sec:onecard}
+
+Three facts about one card are needed, uniformly in \(n\): a
+formula for the kernel up to one sweep, the decay of the normalized
+operator off the leading pair, and the subspace on which a short power
+loses no norm.
+
+\begin{lemma}\label{lem:kernel}
+For \(n\ge2\), \(x,y\in D_n\), and \(0\le s\le n\), set
+\(j_*=s+y-n+1\). Then
 \begin{align*}
- P^{+}_\ell&=\pi(\nu_\ell),& (P^+_\ell f)(x)&=\frac1n\sum_{r\in\Z_n}f((\ell\,r)x),\\
- P^-_\ell&=\pi(\sgn\cdot\nu_\ell),& (P^-_\ell f)(x)&=\frac1n\sum_{r\in\Z_n}\sgn((\ell\,r))\,f((\ell\,r)x).
+ P^s(x,y)={}&a^s{\bf1}_{s\le x,\ y=x-s}+b a^x{\bf1}_{x<s}\\
+ &+b a^{n-1-y}{\bf1}_{j_*\ge1}\bigl(1-a^x{\bf1}_{x<j_*}\bigr).
 \end{align*}
-Both are self-adjoint contractions, and $P^-_\ell=\frac2nI-P^+_\ell$. We write $P^{(0)}_\ell=P^+_\ell$ and $P^{(1)}_\ell=-P^-_\ell=P^+_\ell-\frac2nI$. Since $\check\mu_t=\nu_{\ell_0}*\cdots*\nu_{\ell_{t-1}}$, we have
-\begin{equation}\label{eq:pimu}
- \pi(\check\mu_t)=P^+_{\ell_0}P^+_{\ell_1}\cdots P^+_{\ell_{t-1}},\qquad \pi\big((\sgn\cdot\mu_t)^{\vee}\big)=P^-_{\ell_0}\cdots P^-_{\ell_{t-1}} .
-\end{equation}
-The space $L^2(I_m)$ is the permutation module $M^{(n-m,1^m)}$: a tabloid of shape $(n-m,1^m)$ is the same as an injective $m$-tuple. By Young's rule~\cite[14.1]{Jam78}, the multiplicity $K_\lambda$ of $\rho_\lambda$ in it equals the number of semistandard tableaux of shape $\lambda$ with $n-m$ entries $1$ and one entry each of $2,\dots,m+1$. The entries $1$ fill the beginning of the first row, so $K_\lambda>0$ forces $\lambda_1\ge n-m$. If $\lambda=(n-m,\nu)$ with $\nu\vdash m$, then $K_\lambda=f^\nu$, the number of standard tableaux of shape $\nu$. Let $W_m\subset L^2(I_m)$ be the sum of the isotypic components with $\lambda_1=n-m$ (the \emph{top part}) and $\Pi_m$ the orthogonal projection onto it. It commutes with every $\pi(\nu)$.
+The last two terms are nonnegative and sum to at most \(2/n\).
+In particular,
+\[
+ nP^n(x,y)=a^x+a^{n-1-y}\bigl(1-a^x{\bf1}_{x\le y}\bigr)\le 2.
+\]
+For \(0\le s<n\), one has \(P^s(x,0)=a^s{\bf1}_{s=x}+b a^x{\bf1}_{x<s}\).
+For \(s\ge n\), one has \(P^s(x,0)\le 2/n\).
+\end{lemma}
 
-\begin{lemma}\label{lem:levels}
-Let $1\le m\le n/2$ and let $\mu$ be a signed measure on $S_n$. Then
+\begin{proof}
+A step from a nonzero site either decreases the site by one or resets
+it to \(n-1\). The path of only decreases up to time \(s\) gives the
+first term when \(s\le x\). With no reset in the first \(x\) steps,
+the step from \(0\) at time \(x+1\) makes the card uniform, and
+stationarity preserves that law. This gives the second term when \(x<s\).
+
+The remaining paths reset before their first departure from \(0\).
+After the first reset they need at least \(n-1\) further steps to reach
+\(0\), so no such path departs from \(0\) by time \(s\le n\).
+To end at \(y\), the last reset must be at step \(j_*\), followed by
+\(s-j_*=n-1-y\) decreases. A reset at this step is possible only
+if \(j_*\ge1\), and \(j_*\le s\) since \(y\le n-1\).
+The mass eligible to reset at step \(j_*\) consists of paths that have
+already reset before their first departure from \(0\), of mass
+\(1-a^{\min(x,j_*-1)}\), and, when \(j_*\le x\), paths that have only
+decreased, of mass \(a^{j_*-1}\). Their sum is
+\(1-a^x{\bf1}_{x<j_*}\). Multiplying by the reset and subsequent decrease
+probabilities gives the last term. When \(s=0\), it vanishes along
+with the uniform term and the first term is the identity matrix.
+The final bound follows by applying the \(n\)-step kernel to the law
+at time \(s-n\).
+\end{proof}
+
+For \(x/n\to u\), \(y/n\to w\) with \(u\ne w\), the sweep formula
+gives Pinsky's limiting density
+\(e^{-u}+e^{w-1}(1-e^{-u}{\bf1}_{u<w})\) \cite[Theorem 2]{pinsky}.
+The following bound uses only finite matrices.
+
+\begin{lemma}\label{lem:l2}
+For all sufficiently large \(n\), the normalized operator \(T=P|_V/a\)
+on the mean-zero space \(V\) has two
+simple leading eigenvalues of modulus \(\rho=|\lambda_n|/a\), with
+uniformly bounded spectral projections. On their common spectral
+complement \(V_0\) there is an absolute \(\delta_1>0\) such that
+\(\|T^j|_{V_0}\|\le C e^{-(v+\delta_1)j/n}\) for every \(j\ge0\).
+\end{lemma}
+
+\begin{proof}
+Write \(\lambda_r=a/r\) and \(f_r(x)=r^x-1\) for each root
+\(r\ne1\) in Lemma \ref{lem:spectrum}. Reflection \(x\mapsto n-1-x\)
+conjugates \(P\) to its transpose by the row formula.
+The reflected eigenvector is therefore a left eigenvector, with
+bilinear pairing \(\sum_x f_r(x)f_r(n-1-x)=n(r^{n-1}-1)\) since
+\(\sum_x r^x=n\). The spectral projection \(E_r\) has matrix
+\[
+ E_r(x,y)=\frac{f_r(x)f_r(n-1-y)}{n(r^{n-1}-1)} .
+\]
+Put \(d=|r|>1\). The rank-one norm formula gives
+\[
+ \|E_r\|=\frac{n^{-1}\sum_{x=0}^{n-1}d^{2x}-1}{|r^{n-1}-1|}
+ \le \frac{d^{2(n-1)}-1}{2(d^{n-1}-1)}
+ =\frac{d^{n-1}+1}{2}\le d^{n-1}.
+\]
+Indeed the graph of \(x\mapsto d^{2x}\) lies below its endpoint
+chord, whose discrete average is \((1+d^{2(n-1)})/2\).
+For the leading pair \(d^n\to e^v\), so both projections are bounded.
+
+The eigenvalue decay over one sweep controls each projection, since
+\(|\lambda_r|^n\|E_r\|\le a^n\). For two further sweeps, unitary
+triangularization of \(P^n-\Pi\) and Lemma \ref{lem:kernel} give
+\[
+ \sum_{r\ne1}|\lambda_r|^{3n}\|E_r\|
+ \le a^n\sum_{r\ne1}|\lambda_r|^{2n}
+ \le a^n\|P^n-\Pi\|_{\mathrm{HS}}^2\le a^n.
+\]
+The squared moduli of the diagonal entries of the triangular matrix
+sum to at most its squared Hilbert--Schmidt norm.
+The last inequality uses \(|P^n(x,y)-1/n|\le1/n\).
+The extra eigenvalue zero contributes nothing to positive powers,
+including when the root sum is empty at \(n=2\).
+
+On \(V_0\) the leading projections vanish. For \(j\ge3n\),
+Lemma \ref{lem:spectrum} therefore yields
+\[
+ \|T^j|_{V_0}\|\le a^{n-j}R_0^{(j-3n)/n}
+ =a^n R_0^{-3}(R_0/a^n)^{j/n}.
+\]
+Since \(R_0/a^n\to eR_0<e^{-v}\), this gives the required rate.
+For \(j<3n\) use \(\|T\|\le1\) and enlarge the constant.
+Indeed, writing \(e_x={\bf1}_{\{x\}}-n^{-1}{\bf1}\) for a centered
+point vector, \(Q_0\) for counting orthogonal projection onto \(e_0\),
+and \(R_1 f(x)=f(x-1)\), the row formula gives \(T=(I-Q_0)R_1\).
+\end{proof}
+
+In particular \(\|P^j-\Pi\|\le C|\lambda_n|^j\) for \(j\ge0\),
+by decomposing into the two leading projections and their bounded
+complement. The row norm bound \(\|(P^n-\Pi)(x,\cdot)\|\le n^{-1/2}\)
+then gives \(\chi^2(P^t(x,\cdot),U_1)\le C'|\lambda_n|^{2t}\) for
+\(t\ge n\), where \(U_1\) is uniform on sites. Indeed the chi-squared
+distance is \(n\) times the squared centered row norm, and
+\(|\lambda_n|^{-n}\) is bounded.
+
+\begin{lemma}\label{lem:short-time-norm}
+For \(n\ge2\) and \(0\le j\le n-1\), the subspace of \(V\) on which
+\(T^j\) preserves counting norm is
+\[
+ \{f\in V:f(n-1)=f(n-2)=\cdots=f(n-j)=0\},
+\]
+with no coordinate restrictions when \(j=0\). Its dimension is
+\(n-1-j\). Consequently \(\|P^j-\Pi\|=a^j\) for
+\(0\le j\le n-2\), with strict inequality for \(j\ge n-1\).
+\end{lemma}
+
+\begin{proof}
+The factorization \(T=(I-Q_0)R_1\) gives equality of norms in
+one step precisely when \((R_1 f)(0)=f(n-1)=0\). At equality
+\(Tf=R_1f\). A product of contractions preserves the input norm
+precisely when each application preserves its current input norm.
+Thus equality for \(j\) steps requires exactly
+\((R_1^i f)(0)=0\) for \(1\le i\le j\). For \(j\le n-1\)
+the remaining \(n-j\) sites support a single independent zero-sum
+condition, giving the stated dimension. At \(j=n-1\) no unit
+vector attains equality, so compactness of the unit sphere gives
+\(\|T^{n-1}\|<1\), and contractivity extends strictness to later
+times. The relation \(P^j-\Pi=a^jT^j\) on \(V\) and vanishing on
+constants give the norm formula.
+\end{proof}
+
+\section{Lower bound}\label{sec:lower}
+
+The lower bound compares the mean of one score with its standard
+deviation.
+
+Let \(f(x)=r_n^x-1\) be the leading site eigenfunction from
+Lemma \ref{lem:spectrum}, with \(r_n=1+z_n/n\).
+Its supremum remains bounded and \(B=\sum_x|f(x)|^2\ge c_0n\)
+for some \(c_0>0\), by uniform approximation by
+\(x\mapsto e^{\zeta x/n}-1\) and Riemann summation. The score is the
+eigenfunction statistic of Mossel, Peres and Sinclair
+\cite[Section 2.3]{mps}. For a deck
+\(\pi\), where \(\pi(x)\) is the site of card \(x\), define
+\(F_0(\pi)=\sum_x\overline{f(x)}f(\pi(x))\). The conditional mean
+of the next value of \(F_0\) is \(\lambda_n F_0\). The unconditional
+mean at time \(t\) from the identity is \(\lambda_n^t B\), and the
+mean under \(U\) is zero because \(f\) is centered.
+
+The stationary second moment follows from Mossel, Peres and Sinclair
+\cite[Lemma 2.3]{mps}. With the counting normalization here, the variance
+of the complex score for \(n\ge2\) is \(B^2/(n-1)\), where variance
+means the expected squared absolute deviation from the mean.
+Under \(U\), the expectation of
+\(f(\pi(x))\overline{f(\pi(y))}\) is \(B/n\) when \(x=y\) and
+\(-B/[n(n-1)]\) when \(x\ne y\), since the two images are then
+uniform on ordered distinct sites and \(\sum_x f(x)=0\). In the
+expansion of \(\E_U|F_0|^2\), the sums of coefficient products
+\(\overline{f(x)}f(y)\) over these two cases are \(B\) and \(-B\),
+respectively. Thus the variance is \(B^2/n+B^2/[n(n-1)]\), as claimed.
+
+Relative to rotation alone, a swap changes at most two summands by
+bounded amounts. The one-step conditional variance is therefore
+bounded by an absolute constant. The innovations, given by the next
+value minus its conditional mean, have orthogonal martingale
+differences. From a deterministic deck their weighted sum has
+variance at most \(C\sum_{j\ge0}|\lambda_n|^{2j}=O(n)\) because
+\(1-|\lambda_n|^2\) is of order \(1/n\) by Lemma \ref{lem:spectrum}.
+Since \(B=O(n)\), the stationary variance is also \(O(n)\).
+Using the event \(\{|F_0|>|\lambda_n|^t B/2\}\) and the second-moment
+inequality gives
+\[
+ d_n(t)\ge 1-\frac{C}{n|\lambda_n|^{2t}}.
+\]
+At \(t=\lfloor n\log n/(2\gamma)-cn\rfloor\) for fixed \(c>0\), the
+denominator tends to \(e^{2\gamma c}\). This gives the lower bound of
+Theorem \ref{th:full-cutoff} for every fixed \(\epsilon\).
+
+\section{Full-deck Fourier bounds for large deficits}\label{sec:large}
+
+Here we handle the shapes far from a single row and from a
+single column. We bound the whole chi-squared distance after one
+sweep by a count of partner maps
+(Lemma~\ref{lem:component-sweep}) and then use the operator norm of
+each later step.
+
+For an irreducible unitary representation \(\rho_\nu\) of shape \(\nu\vdash n\), set
+\[
+ L_\nu=\sum_g\mu(g)\rho_\nu(g),\qquad d_\nu=\dim\rho_\nu.
+\]
+Here a shape is a partition of \(n\), \(\nu_1\) is its longest row, and
+\(\nu'_1\) is its longest column. Finite-group Plancherel expresses
+the full-deck chi-squared distance as
+\(\sum_{\nu\ne(n)}d_\nu\|L_\nu^t\|_{\mathrm{HS}}^2\).
+We first control the entire sum after one sweep. A partner map
+records, for each site, the partner of the swap made when that site
+is scanned. Let \(N(\pi)\) count
+the partner maps whose swaps have product \(\pi\) and let \(q(\pi)\) count
+its cycles, including fixed points. Write \(I_q\) for the number of
+involutions on \(q\) symbols. Goldstein and Moews give the decomposition
+of \(N(\pi)\) over involutions of the cycles and a recurrence for the
+multiplicity of two cycles in a connected component
+\cite[Lemma 2 and inequality (3)]{goldsteinmoews}.
+We give the counting argument here. The point for the second moment
+is to keep one exact count on each component and to use the size
+dependence in the recurrence for the other factor.
+
+\begin{lemma}\label{lem:component-sweep}
+After one sweep in any fixed order of the sites,
+\[
+  1+\chi^2(\mu^{*n},U)\le C n^{-1/2}(4/e)^n.
+\]
+Here the law for a different order is identified with the cyclic
+sweep by relabeling the sites.
+\end{lemma}
+
+\begin{proof}
+We count the partner maps that produce a given permutation, one
+connected component at a time.
+A partner map is a map \(d:D_n\to D_n\), with an arrow from
+each site \(i\) to \(d(i)\). Each weakly connected component has a
+unique directed cycle, since following the arrows from the two ends of
+an edge leads to the same cycle. Call a component a tree if the cycle
+is a loop and a unicycle otherwise, including a pair of opposite arrows.
+A tree component produces one permutation cycle. Every non-loop edge of
+the tree joins two previously disconnected sets, hence merges two cycles.
+For a unicycle, the last edge of the directed cycle to be processed
+has endpoints already connected by the other edges of the cycle.
+Up to this step each connected set has one permutation cycle, so this
+edge splits a cycle. Each remaining edge merges two cycles. Thus the
+component produces exactly two cycles.
+
+Fix an output permutation \(\pi\), with the earliest swap on the right.
+For a partition \(\mathcal P\) of its cycles into singletons and
+pairs, let \(N_{\mathcal P}\) count maps inducing this partition.
+It factors into the connected counts for the blocks, since the order
+within each block is prescribed and disjoint blocks commute.
+
+\paragraph{Connected counts.}
+Put \(\mathrm{Cat}_m=\binom{2m}{m}/(m+1)\), the Catalan numbers, with
+\(\mathcal C(s)=\sum_{m\ge0}\mathrm{Cat}_m s^m=1+s\mathcal C(s)^2\).
+For a prescribed tree root and a prescribed output cycle on \(m\)
+sites, the multiplicity is at most \(\mathrm{Cat}_{m-1}\). Indeed the one-site
+count is one. For \(m>1\), let \(i\) be the first site processed other
+than the root, and let \(j=d(i)\). Replacing \(i\to j\) by a loop at
+\(i\) removes the first nonidentity swap, so the new product is
+\(\pi(i\,j)\). It splits the prescribed cycle into the cycles of two
+trees, one rooted at \(i\) and one at the old root. The size \(h\) of the
+cycle containing \(i\) determines \(j\) uniquely by distance around
+the prescribed cycle. Induction therefore gives the upper bound
+\(\sum_{h=1}^{m-1} \mathrm{Cat}_{h-1}\mathrm{Cat}_{m-h-1}=\mathrm{Cat}_{m-1}\).
+Summing over roots gives the tree bound \(A_m=m\mathrm{Cat}_{m-1}\).
+
+For a unicycle on \(m\) sites take \(i\) to be the first site. If \(j=d(i)\)
+belongs to the other output cycle, removing this swap joins the two
+cycles. The resulting map is a tree rooted at \(i\), with at most
+\(\mathrm{Cat}_{m-1}\) choices for each \(j\). If \(j\) is on the same cycle,
+the new permutation has three cycles. The two components are a tree
+rooted at \(i\) and a unicycle. Indeed removing one edge creates at
+most two components, and the loop at \(i\) forces its component to
+be a tree. Again the tree size \(h\) determines \(j\), and the other
+component has size at least two. Thus the connected multiplicity
+is bounded by \(B_1=0\) and, for \(m\ge2\),
+\[
+ B_m=(m-1)\mathrm{Cat}_{m-1}+\sum_{h=1}^{m-2} \mathrm{Cat}_{h-1}B_{m-h}
+     =\frac{m-1}{2}\mathrm{Cat}_m .
+\]
+In fact the recurrence has generating function
+\(s^2 \mathcal C'(s)/(1-s\mathcal C(s))=s^2(\mathcal C(s)^2)'/2\).
+Using \(s\mathcal C(s)^2=\mathcal C(s)-1\) gives the last equality.
+
+\paragraph{Summing over maps.}
+Let \(H(d)\) be the product of \(A_m\) for tree components and
+\(B_m\) for unicycles of the map \(d\), using each component's size
+\(m\). Write \(q_{\rm out}(d)\) for the number of permutation cycles it produces.
+Cauchy--Schwarz over the \(I_{q(\pi)}\) partitions gives
+\[
+ N(\pi)^2\le I_{q(\pi)}\sum_{\mathcal P}N_{\mathcal P}^2,
+ \qquad
+ \sum_\pi N(\pi)^2\le\sum_d I_{q_{\rm out}(d)}H(d).
+ \tag{1}
+\]
+For the second inequality each map in a block partition contributes
+one copy of \(N_{\mathcal P}\le H(d)\). At two sites the identity has
+two maps, one for each partition. Omitting the involution factor
+would bound \(4\) by \(2\).
+
+The number of connected maps on \(m\) given labels with directed
+cycle length \(l\) is
+\[
+ H_{m,l}=\binom ml(l-1)!\,m^{m-l}\frac lm
+          =(m-1)!\frac{m^{m-l}}{(m-l)!},\qquad 1\le l\le m.
+\]
+After fixing the cycle, a map is connected exactly when the
+remaining arrows form no further directed cycle. Choose these arrows
+independently and uniformly. Inclusion--exclusion over
+cycles uses only disjoint collections. On a fixed set of \(r\) sites
+their signed count is the sum of \((-1)^{\#\mathrm{cycles}}\) over
+permutations, zero for \(r\ge2\) by cancellation of permutation signs.
+The terms for \(r=0,1\) give probability \(1-(m-l)/m=l/m\).
+
+Define the power series \(\mathcal A(z),\mathcal B(z)\), with zero
+constant terms, by their coefficients
+\[
+ a_m=\frac{A_m H_{m,1}}{m!(4e)^m},\qquad
+ b_m=\frac{B_m\sum_{l=2}^m H_{m,l}}{m!(4e)^m}
+ \qquad (m\ge1).
+\]
+Since \(\sum_l H_{m,l}\le (m-1)!e^m\), we have
+\[
+ a_m\le \mathrm{Cat}_{m-1}4^{-m},\qquad b_m\le \mathrm{Cat}_m4^{-m}/2.
+\]
+Both are \(O(m^{-3/2})\) by Stirling's formula.
+The identity \(\mathcal C(1/4)=2\) gives \(\mathcal A(1)\le1/2\) and
+\(\mathcal B(1)\le3/8\), using \(b_1=0\).
+
+For \(x\ge0\), \(0\le y<1/2\), set
+\[
+ \mathcal F(x,y)=\sum_{r,s\ge0} I_{r+2s}\frac{x^r y^s}{r!s!}
+                =\E\exp(xG+yG^2),\qquad G\sim N(1,1).
+\]
+Indeed the moments of \(G\) are \(I_q\), by expanding
+\(\exp(t+t^2/2)\) into singletons and pairs. The exponential series
+is integrable absolutely since \(\E\exp(x|G|+yG^2)<\infty\).
+Distributing the labels over \(r\) trees and \(s\) unicycles, and
+dividing by \(r!s!\) to forget their order within each type, yields
+\[
+ \sum_d I_{q_{\rm out}(d)}H(d)=n!(4e)^n[z^n]\mathcal F(\mathcal A(z),\mathcal B(z)).
+\]
+The coefficient is \(O(n^{-3/2})\). In a product with \(r+s>0\),
+some factor supplies degree at least \(n/(r+s)\). For each choice
+of this factor its degree is fixed once the others are chosen, so
+its coefficient is at most \(C((r+s)/n)^{3/2}\). Sum the other
+factors at \(1\). This bounds the coefficient of
+\(\mathcal A^r\mathcal B^s\) by
+\(C n^{-3/2}(r+s)^{5/2}(1/2)^r(3/8)^s\).
+The polynomial factor is summable against the remaining weights since
+\(\mathcal F\) converges at a point strictly larger in both coordinates.
+
+Finally, each partner map has probability \(n^{-n}\), whence
+\[
+ 1+\chi^2(\mu^{*n},U)
+ =\frac{n!}{n^{2n}}\sum_\pi N(\pi)^2
+ \le C\frac{(n!)^2}{n^{2n}}(4e)^n n^{-3/2}
+ \le C' n^{-1/2}(4/e)^n
+ \tag{2}
+\]
+by Stirling's formula.
+\end{proof}
+
+Set \(b_{\mathrm{cmp}}=\log 4-1\).
+The average of the swaps is conjugate to \((I+J_n)/n\), where
+\(J_n=\sum_{i=1}^{n-1}(i,n)\). The Young seminormal action of
+\(J_n\) is diagonal on standard tableaux, with eigenvalue the
+content \(j-i\) of the box \((i,j)\) containing \(n\)
+\cite[Lemma 3.1]{arfaaenestoridi}. Hence the absolute values of its
+shifted, normalized eigenvalues are at most
+\(\max(\nu_1,\nu'_1)/n\). The rotation preserves this one-step
+operator-norm bound. Put \(j_\nu=n-\max(\nu_1,\nu'_1)\). For
+\(t\ge n\) and \(0\le j_0\le n\), Plancherel and (2) give
+\[
+ \sum_{\nu:\,j_\nu\ge j_0}d_\nu\|L_\nu^t\|_{\mathrm{HS}}^2
+ \le C n^{-1/2}\exp\bigl(b_{\mathrm{cmp}}n-2j_0(t-n)/n\bigr).
+ \tag{3}
+\]
+If \(\kappa>\gamma b_{\mathrm{cmp}}\), this controls all shapes with
+\(j_\nu\ge\kappa n/\log n\) at the time of Theorem \ref{th:full-cutoff}.
+The logarithm of the upper estimate is at most
+\(n(b_{\mathrm{cmp}}-\kappa/\gamma)+O(n/\log n)\), which tends to \(-\infty\).
+
+\section{Centered tuple operators}\label{sec:tuples}
+
+This section replaces the shapes near a single row or column by
+functions of \(k\) distinct sites, on which a step has explicit rows,
+and bounds one sweep there (Lemma~\ref{lem:ordered-sweep}).
+
+On functions of ordered \(k\)-tuples of distinct sites, a permutation
+\(g\) acts by \(f(x)\mapsto f(g^{-1}x)\), with \(g\) applied in every
+coordinate. The adjoint acts by \(f(x)\mapsto f(gx)\). Since the
+increment applies a swap followed by \(R\), its averaged adjoint is
+the Markov operator \(S R_k\), where \(S\) is the average of the swaps
+and \((R_kf)(x)=f(Rx)\). Adjointing preserves the Hilbert--Schmidt norm
+of each power. Equip functions on
+\(D_n^k\) with counting measure for the inner product. Let
+\(H_k^{\circ}=V^{\otimes k}\) be the subspace of functions with zero
+sum in each coordinate, and let \(W_k\) be the subspace of
+\(H_k^{\circ}\) whose functions vanish whenever two coordinates agree.
+Both spaces are invariant under the simultaneous permutation of sites.
+The ordered distinct-tuple action is induced from the trivial action
+of \(S_{n-k}\). By the branching rule \cite{vershikokounkov} it contains every representation
+with \(\nu_1=n-k\). Each copy of such a representation is orthogonal
+to the images of the \((k-1)\)-tuple actions from coordinate omission,
+since the latter only contain shapes with \(\nu_1\ge n-k+1\).
+Their common orthogonal complement is \(W_k\) under extension by zero.
+
+For the estimates consider \(1\le k\le n/4\), with \(n\) sufficiently
+large, and \(\ell\in\{0,2\}\). Put \(a_{k,\ell}=1-(k+\ell)/n\) and
+\(S_{k,\ell}=(S-\ell b I)/a_{k,\ell}\) on \(W_k\). In this convention
+the sign-twisted increment is
+\[
+ \operatorname{sgn}(R)(2bI-S)R_k
+   =-\operatorname{sgn}(R)a_{k,2}S_{k,2}R_k,
+\]
+since only the identity partner choice has positive swap sign. Here
+\(\operatorname{sgn}(R)=(-1)^{n-1}\) is the sign of the site rotation.
+Let \(E_k\) multiply by the
+indicator that a tuple contains \(0\). Write \(x^{i\to0}\) for replacing
+the \(i\)-th coordinate of \(x\) by \(0\). If a distinct tuple \(x\)
+contains no zero, then
+\[
+ (S_{k,\ell}f)(x)=f(x)+\frac{1}{n-k-\ell}
+                             \sum_{i=1}^k f(x^{i\to0}).
+ \tag{4}
+\]
+On a distinct tuple with zero in coordinate \(i\), write \(T_k f(x)\)
+for the sum over the \(k-1\) exchanges of coordinate \(i\) with
+another coordinate. The zero coordinate sum of \(f\) then gives
+\[
+ (S_{k,\ell}f)(x)=\frac{(T_k-\ell I)f(x)}{n-k-\ell}.
+ \tag{5}
+\]
+Indeed the identity choice and the swaps with unused sites together
+sum to zero in that coordinate. On the subspace of
+distinct tuples containing zero the matrix of \(T_k\) is symmetric
+with row and column sum \(k-1\), so \(\|T_k\|\le k-1\), with the
+norm referring to that tuple subspace.
+
+\subsection{A sweep on ordered tuples}
+
+For a shape \(\nu\) of row deficit \(k\), write \(\bar\nu\) for the
+partition obtained by deleting the first row, and \(f^{\bar\nu}\) for the
+number of its standard tableaux. Branching from \(S_{n-k}\) gives multiplicity
+\(f^{\bar\nu}\) in the ordered distinct-tuple action, since every box added
+to the row \((n-k)\) lies below that row. These copies all lie in \(W_k\) by the coordinate-omission argument. A standard tableau
+of shape \(\nu\) is determined by its \(k\) entries below the first row
+and the standardized tableau of these entries. Consequently
+\[
+ d_\nu\le \binom nk f^{\bar\nu} .
+ \tag{6}
+\]
+
+For each site \(s\), multiply (4)--(5) by \(a_{k,\ell}\), replace
+the center zero by \(s\), and use the resulting rows on all
+ordered distinct tuples. Denote this matrix by \(C_s\). In a row avoiding
+\(s\) the diagonal has weight \((n-k-\ell)/n\) and replacing any
+one entry by \(s\) has weight \(1/n\). In a row containing \(s\),
+called active, exchanging that entry with any other has weight
+\(1/n\) and the diagonal has weight \(-\ell/n\). These formulas
+define \(C_s\) even for \(k+\ell=n\), without division by zero.
+On \(W_k\), \(C_s\) acts as the swap average centered at \(s\)
+minus \(\ell I/n\). Outside that subspace the rows need not give
+the swap law.
+
+\begin{lemma}\label{lem:ordered-sweep}
+Let \(1\le k\le n-\ell\), \(\ell\in\{0,2\}\). Let \(C_*\) be the
+product of the \(C_s\) over all sites in any fixed order. Every row
+satisfies
+\[
+ \|C_*(x,\cdot)\|_2
+ \le n^{-k/2}\left(1+\frac{k-1+\ell}{\sqrt n}\right)^k .
+ \tag{7}
+\]
+The bound holds also for the product of the entrywise absolute
+values. In particular, for \(1\le k\le n/4\) and sufficiently large
+\(n\), with \(Y=S_{k,\ell}R_k\),
+\[
+ \|Y^n|_{W_k}\|_{\mathrm{HS}}^2
+   \le [C(1+k^2/n)]^k\le k! C_1^k .
+\]
+\end{lemma}
+
+\begin{proof}
+We split a row according to a record of its exchanges and bound the
+sum and the maximum of the entries of each part.
+Follow a row from left to right in the product of the absolute
+matrices. Place index \(i\) at site \(x_i\) of the initial tuple.
+On a replacement, move the corresponding index to the new site.
+On an exchange, leave the two indices where they are and exchange
+the labels they carry. Initially index \(i\) carries label \(i\).
+Since a replacement can enter only the site currently scanned,
+an occupied site just before its scan still contains its original
+index. In particular the active centers are a subset of the \(k\)
+initial sites.
+
+Record the set of active centers and, at each, the index with
+which the original index exchanges labels. Record its own index
+for a diagonal step. Fix such a record with \(h\) active centers
+and let \(w\) be the product of the factors \(1\) for exchanges
+and \(\ell\) for diagonal active steps. Ignore records of zero
+weight. The order of the recorded exchanges is fixed by the scan,
+so the final assignment of labels to indices is determined even
+though the replacements are unspecified.
+
+Let \(b\) be the nonnegative row contributed by this record.
+We claim
+\[
+ \|b\|_1\le w n^{-h},\qquad \|b\|_\infty\le w n^{-k}.
+\]
+For the first bound, each recorded step has just one allowed choice
+with weight \(1/n\) or \(\ell/n\). At every other step the permitted
+row sum is at most \((n-\ell)/n\le1\). Incompatible prefixes give
+zero contribution. For the second bound, prescribe the terminal
+ordered tuple \(y\). The record specifies which index ends at each
+of its \(k\) sites. Immediately after scanning such a site, that
+index must already be there, since no later replacement can enter it
+and exchanges preserve the indexed sites. At a nonactive scan of
+such a site, exactly the prescribed index must move there, with
+weight \(1/n\). At an active scan the record already specifies the
+choice. Thus each of the \(k\) terminal sites costs a factor \(1/n\),
+with diagonal multipliers included in \(w\). Any further recorded
+steps cost additional factors \(1/n\), which can be dropped.
+Both bounds follow by summing the permitted extensions of each
+prefix, without any independence assumption.
+
+Now \(\|b\|_2\le\sqrt{\|b\|_1\|b\|_\infty}\le w n^{-(h+k)/2}\).
+For a given active set of size \(h\), summing \(w\) over partner
+choices gives at most \((k-1+\ell)^h\). The empty record has
+weight one, including at \(k=1,\ell=0\). The triangle inequality and
+the binomial theorem give (7).
+
+Undoing the rotation over \(n\) steps gives \(a_{k,\ell}^nY^n=C_*\)
+on \(W_k\) in cyclic order. Restriction to this subspace can only
+decrease the Hilbert--Schmidt norm. Sum (7) squared over at most
+\(n^k\) starts. For \(k\le n/4\) and large \(n\),
+\(a_{k,\ell}^{-2n}\le e^{4(k+\ell)}\) since \((k+\ell)/n\le1/2\).
+The remaining factor uses
+\((1+(k+1)/\sqrt n)^2\le 8(1+k^2/n)\).
+Finally \(1+k^2/n\le 2k\) and \(k!\ge(k/e)^k\).
+\end{proof}
+
+The partner indices in the record matter. At \(n=k=3\), \(\ell=0\),
+all three centers are active. The eight possible choices give odd
+permutations, so at least three choices give the same endpoint.
+Recording only the active set would lose the entry bound with \(w=1\).
+
+The requirement of a full sweep matters. For \(n=9\), \(k=1\),
+\(\ell=0\), scan site zero nine times starting at site one. Staying
+at one has weight \((8/9)^9\), whose square exceeds \(1/9\) since
+\(8^{18}>9^{17}\).
+
+\section{Tensor contraction and upper bound}\label{sec:tensor}
+
+We now bound the norm of one step on \(W_k\) and deduce the
+upper bound of Theorem~\ref{th:full-cutoff}. Up to a projection, a
+step is the tensor power of the one-card operator plus a defect. In
+the adapted norm the part of the defect of order \(k/n\) is orthogonal
+to the tensor power, so it enters the norm of the sum through its
+square. The rest of the defect is of order \((k/n)^{3/2}\), and the
+exact norm loss of the tensor power absorbs most of it. What remains
+is an error of order \((k/n)^2\) in the one-step norm.
+
+Return to \(1\le k\le n/4\) and sufficiently large \(n\), so
+\(n-k-\ell\ge n/2\). Put \(p=1/(n-k-\ell)\) and \(q_*=(k-1+\ell)p\).
+On the one-card centered space define \(F=I-Q_0\) and \(H^-=F-q_*Q_0\). At a nonzero
+site \(x\), \(H^- f(x)=f(x)+pf(0)\). It takes value
+\(-q_* f(0)\) at the active site. Define an operator \(W\) on two
+coordinates, with \(x\ne0\), by
 \begin{align*}
- E^+_m(\mu)&:=\sum_{\lambda:\lambda_1=n-m}d_\lambda\|\hat\mu(\lambda)\|_{\HS}^2\le\binom nm\big\|\Pi_m\pi(\check\mu)\Pi_m\big\|_{\HS}^2,\\
- E^-_m(\mu)&:=\sum_{\lambda:\lambda_1'=n-m}d_\lambda\|\hat\mu(\lambda)\|_{\HS}^2\le\binom nm\big\|\Pi_m\pi\big((\sgn\cdot\mu)^\vee\big)\Pi_m\big\|_{\HS}^2.
+ (Wf)(x,0)=(Wf)(0,x)&=f(x,0)+f(0,x),\\
+ (Wf)(x,x)&=-f(x,0)-f(0,x),\\
+ (Wf)(0,0)&=2f(0,0),
 \end{align*}
+and with value zero on the other pairs. It maps centered tensors
+to centered tensors. A row or column indexed by \(x\ne0\) sums
+to zero by cancellation, and the coordinate sum at \(0\) follows
+from the two input coordinate sums at \(0\). Its operator norm is
+at most \(\sqrt6\), by summing squares over the three output sites
+for each \(x\ne0\) and the single site \((0,0)\). Its inputs have
+at least one active coordinate, meaning that it vanishes on the
+space of tensors vanishing whenever either coordinate is zero.
+For a one-coordinate operator write a superscript \((i)\) for its
+application in coordinate \(i\), and for \(W\) use \((i,j)\).
+On \(W_k\) one has the identity
+\[
+ S_{k,\ell}=(H^-)^{\otimes k}
+       +p\sum_{i<j} W^{(i,j)}\prod_{h\notin\{i,j\}}(H^-)^{(h)}.
+ \tag{8}
+\]
+At zero-free distinct tuples the first term gives (4) and
+the pair terms vanish. At an active distinct tuple the first term
+gives \(-q_* f\), and the pair terms give \(p(T_k+(k-1)I)f\),
+which gives (5). At a zero-free repeated tuple the first term can
+be nonzero only for one repeated pair, since two replacements
+create two zeros. The term for that pair cancels the two possible
+single replacements. At repeated tuples containing zero all terms
+vanish because any new replacement repeats zero and the exchanges and
+diagonal terms preserve the multiset. For a pair of repeated
+nonzero sites in such a tuple the initial zero lies outside the
+pair and the pair term also repeats zero. This proves (8) with
+both sides extended by zero on repeated tuples.
+
+Expanding \(H^-=F-q_*Q_0\) in (8), any term with two separate
+evaluations at zero kills a tensor in \(W_k\). The pair operator
+already uses one of its pair coordinates at zero. Hence, still
+on \(W_k\),
+\[
+ S_{k,\ell}=F^{\otimes k}-q_*\sum_i Q_0^{(i)}\prod_{h\ne i}F^{(h)}
+       +p\sum_{i<j}W^{(i,j)}\prod_{h\notin\{i,j\}}F^{(h)} .
+ \tag{9}
+\]
+
+We now compare a step with the tensor power of the one-card operator.
+Set \(Y=S_{k,\ell}R_k\) on \(W_k\) and \(Z=T^{\otimes k}\) on
+\(V^{\otimes k}\). The coordinate rotation is \(R_k=R_1^{\otimes k}\).
+By Lemmas \ref{lem:spectrum} and \ref{lem:l2},
+\(\rho=e^{-v/n+O(n^{-2})}<1\), and the two leading spectral
+projections and the residual decay are uniform.
+
+Write \(\mathbf E\) for the sum of the two leading projections. The
+adapted inner product, with norm \(\|\cdot\|_\sharp\) on \(V\), is one in
+which the two simple eigenspaces and \(V_0\) are orthogonal; we call it
+the sharp inner product and its norm the sharp norm. On
+the simple eigenspaces retain the counting norm. On \(V_0\) set
+\[
+ \|g\|_\sharp^2=\|g\|^2+(1-\rho^2)
+       \sum_{j\ge1}\rho^{-2j}\|T^jg\|^2.
+\]
+The geometric estimate and \(1-\rho^2=O(1/n)\) make this norm
+uniformly equivalent to counting norm. Use inner products linear in their second argument. Put
+\(\alpha(g)=\langle R_1^*e_0/\|e_0\|,g\rangle=g(n-1)/\sqrt a\).
+Then
+\(\|Tg\|^2=\|g\|^2-|\alpha(g)|^2\), since \(I-T^*T=R_1^*Q_0R_1\).
+Shifting the sum in the norm on \(V_0\) gives the exact one-card
+identity, now on \(V\),
+\[
+ \rho^{-2}\|Tg\|_\sharp^2
+       =\|g\|_\sharp^2-|\alpha((I-\mathbf E)g)|^2 .
+ \tag{10}
+\]
+Moreover \(\|\alpha\mathbf E\|_{\sharp,*}=O(n^{-1/2})\) in dual norm.
+The one-card eigenfunctions in Lemma \ref{lem:spectrum} have
+uniformly bounded entries, and each counting norm divided by
+\(\sqrt n\) tends to the positive \(L^2([0,1])\) norm of
+\(u\mapsto e^{\zeta u}-1\). Evaluating their
+normalizations at the rotated active site gives the stated bound.
+
+Two lines in \(V\) matter: the Riesz line of \(\alpha\), through which
+the defects see their input, and the Riesz line of
+\(\alpha(I-\mathbf E)\), which carries the norm loss in (10). The
+next estimates show that they are close.
+In the tensor product inner product let \(Q_{\mathrm a}\) and
+\(Q_{\mathrm r}\) be the one-coordinate orthogonal projections
+onto the Riesz vectors for \(\alpha\) and \(\alpha(I-\mathbf E)\).
+The residual functional has sharp dual norm one. Equation (10)
+bounds its norm by one, with equality on a sharp unit vector in
+\(\ker T=R_1^*\operatorname{ran} Q_0\), which lies in \(V_0\) because
+the two leading eigenvalues are nonzero. On \(\ker T\) the sharp norm
+is the counting norm, so the sharp Riesz vector of the residual
+functional is the counting unit vector representing \(\alpha\).
+The Riesz vectors of
+\(\alpha(I-\mathbf E)\) and \(\alpha\mathbf E\) are orthogonal in
+the sharp inner product. Thus the distance between the line
+projections is the sine of their angle,
+\[
+ \|Q_{\mathrm a}-Q_{\mathrm r}\|_\sharp
+ =\frac{\|\alpha\mathbf E\|_{\sharp,*}}
+        {\sqrt{1+\|\alpha\mathbf E\|_{\sharp,*}^2}}=O(n^{-1/2}),
+\]
+where \(\|\cdot\|_{\sharp,*}\) denotes the dual norm. The residual
+projection in (10) is needed: on the leading eigenfunction
+\(x\mapsto r_n^x-1\) the loss is zero, while \(\alpha\) is nonzero
+because \(r_n^{n-1}=1\) would force \(r_n=1\) by the root equation.
+Put
+\(E_j=I-(I-Q_j)^{\otimes k}\) for \(j\in\{\mathrm a,\mathrm r\}\).
+Writing \(d_0=\|Q_{\mathrm a}-Q_{\mathrm r}\|_\sharp\), the two tensor
+projections satisfy
+\[
+ \|E_{\mathrm a}-E_{\mathrm r}\|_\sharp
+    =\sqrt{1-(1-d_0^2)^k}\le\sqrt{k}\,d_0=O(\sqrt{k/n}).
+ \tag{11}
+\]
+The restriction of \(I-Q_{\mathrm a}\) to \(\ker Q_{\mathrm r}\) has
+smallest singular value \(\sqrt{1-d_0^2}\): the largest component
+along the active line of a unit vector in the residual line's
+orthogonal complement is \(d_0\). Tensoring gives smallest singular
+value \((1-d_0^2)^{k/2}\) for \(I-E_{\mathrm a}\) on
+\(\ker E_{\mathrm r}\). By orthogonality this gives the norm of
+\(E_{\mathrm a}(I-E_{\mathrm r})\). Swapping the two lines and taking
+an adjoint gives the same norm for \((I-E_{\mathrm a})E_{\mathrm r}\).
+Their difference is \(E_{\mathrm a}-E_{\mathrm r}\), with the
+two terms acting on orthogonal domains and into orthogonal ranges.
+By polarization, (10) gives
+\((T/\rho)^{*_\sharp}(T/\rho)=I-Q_{\mathrm r}\), with the adjoint taken in the sharp inner product. Tensoring gives the exact identity
+\[
+ \rho^{-2k}\|T^{\otimes k}f\|_\sharp^2
+    =\|f\|_\sharp^2-\|E_{\mathrm r}f\|_\sharp^2.
+ \tag{12}
+\]
+
+Double evaluation at the same site vanishes for \(f\in W_k\).
+Thus projections onto the input active line in two distinct coordinates
+annihilate \(f\), and
+\(\sum_i\|Q_{\mathrm a}^{(i)}f\|_\sharp^2=\|E_{\mathrm a}f\|_\sharp^2\).
+
+Write \(K\) for the positive operator representing the one-card inner
+product in (10) relative to counting measure, and recall
+\(e_x={\bf1}_{\{x\}}-n^{-1}{\bf1}\), where \({\bf1}\) is the constant
+one function. Thus evaluation at \(x\) on \(V\) has counting Riesz
+vector \(e_x\) and sharp Riesz vector \(K^{-1}e_x\).
+
+\begin{lemma}\label{lem:metric-site}
+Put \(w_x=\rho^{-2(n-x-1)}\). Uniformly in \(x\in D_n\),
+\[
+ \|K e_x-w_x e_x\|=O(n^{-1/2}),\qquad
+ w_x=e^{2v(1-x/n)}+O(n^{-1}).
+\]
+The squared sharp norm of \(e_x\) is \(w_x\|e_x\|^2+O(n^{-1})\),
+and the squared sharp dual norm of evaluation at \(x\) is
+\(w_x^{-1}\|e_x\|^2+O(n^{-1})\), both uniformly in \(x\).
 \end{lemma}
 
 \begin{proof}
-On the isotypic component of $\lambda$, $\pi(\check\mu)$ acts as $\hat\mu(\lambda)^*\otimes I_{K_\lambda}$, so $\|\Pi_\lambda\pi(\check\mu)\Pi_\lambda\|_{\HS}^2=K_\lambda\|\hat\mu(\lambda)\|_{\HS}^2$. Let $\lambda=(n-m,\nu)$; this is a partition because $\nu_1\le m\le n-m$. By the hook length formula~\cite[20.1]{Jam78}, $d_\lambda=n!/\prod h$. The boxes outside the first row have the same hooks in $\lambda$ as in $\nu$, and their product is $m!/f^\nu$. The box in column $j$ of the first row has hook at least $n-m-j+1$, so the first row contributes at least $(n-m)!$. Hence $d_\lambda\le\binom nm f^\nu=\binom nmK_\lambda$, and summing over $\nu$ gives the first bound. For the second, $\lambda\mapsto\lambda'$ is a bijection from $\{\lambda_1'=n-m\}$ onto $\{\lambda_1=n-m\}$ preserving $d_\lambda$, and $\rho_{\lambda}\cong\rho_{\lambda'}\otimes\sgn$~\cite[6.7]{Jam78}, so $\|\hat\mu(\lambda)\|_{\HS}=\|\widehat{\sgn\cdot\mu}(\lambda')\|_{\HS}$; apply the first bound to $\sgn\cdot\mu$.
+Write \(\delta_x={\bf1}_{\{x\}}\). For \(0\le j\le n\),
+Lemma \ref{lem:kernel} and \(a^{-n}\le4\) give, entrywise,
+\[
+ T^j e_x=a^{-j}(P^j-\Pi)\delta_x
+   =b_{j,x}\delta_{x+j}+O(n^{-1}),\qquad
+ b_{j,x}={\bf1}_{x+j<n}.
+\]
+The point term is omitted if \(x+j\ge n\). The entry error is at most
+\(4/n\), since subtracting \(1/n\) from the two nondeterministic terms
+leaves absolute value at most \(1/n\) before scaling. In particular all rows
+and columns at \(j=n\) have counting norm \(O(n^{-1/2})\).
+Two surviving points from different columns are distinct. Their
+cross terms with the errors select single entries, and the product
+of errors sums to \(O(n^{-1})\). Thus
+\[
+ \langle T^j e_y,T^j e_x\rangle=b_{j,x}{\bf1}_{x=y}+O(n^{-1}),
+ \qquad T^{*j}T^j e_x=b_{j,x}e_x+O(n^{-1/2}).
+ \tag{13}
+\]
+For the second estimate use that evaluation on \(V\) is pairing with
+\(e_y\), and sum squared entry errors over \(y\).
+
+Let \(\mathbf E_+,\mathbf E_-\) be the two leading spectral
+projections and \(B_*=I-\mathbf E_+-\mathbf E_-\).
+Since \(\mathbf E_\pm\) commutes with \(T^n\), has bounded norm, and
+\(\rho^n\) is bounded below, \(\|\mathbf E_\pm e_x\|=O(n^{-1/2})\).
+Counting unit leading vectors have entries \(O(n^{-1/2})\), so
+\(T^j\mathbf E_\pm e_x\) has entries \(O(n^{-1})\).
+It follows that the first estimate in (13) also holds with
+\(T^jB_*\) in place of \(T^j\). For \(j\ge n\), Lemma \ref{lem:l2}
+applied to \(T^n B_* e_x\) gives
+\[
+ \|T^j B_*e_x\|\le C n^{-1/2}e^{-(v+\delta_1)(j-n)/n}.
+\]
+
+In \(\langle e_y,K e_x\rangle\) the leading lines contribute
+\(O(n^{-1})\). The residual inner products have weights \(1\) at
+\(j=0\) and \((1-\rho^2)\rho^{-2j}\) at \(j\ge1\). The weights for
+\(j<n\) sum to \(O(1)\), and the weighted tail of inner products is
+bounded by \(C n^{-2}\sum_{m\ge0} e^{-\delta_1 m/n}=O(n^{-1})\).
+Here \(\log\rho=-v/n+O(n^{-2})\), so the spectral gap dominates
+the error in the exponential for all sufficiently large \(n\).
+The surviving weights telescope to
+\[
+ 1+(1-\rho^2)\sum_{1\le j<n-x}\rho^{-2j}
+ =w_x=e^{2v(1-x/n)}+O(n^{-1}),
+\]
+including the empty sum at \(x=n-1\). Hence
+\(\langle e_y,K e_x\rangle=w_x{\bf1}_{x=y}+O(n^{-1})\).
+Taking \(y=x\) gives the squared norm formula since
+\(\|e_x\|^2=1-1/n\). Each entry of \(r_x=K e_x-w_xe_x\) is
+\(O(n^{-1})\), so \(\|r_x\|=O(n^{-1/2})\).
+The dual estimate follows from boundedness of \(K^{-1}\) and
+\[
+ \langle e_x,K^{-1}e_x\rangle-w_x^{-1}\|e_x\|^2
+ =w_x^{-2}\bigl(\langle r_x,K^{-1}r_x\rangle-\langle e_x,r_x\rangle\bigr).
+\]
 \end{proof}
 
-\section{One card}\label{sec:onecard}
-
-Fix one card. If it is in position $p$ before step $s$, it moves to $\ell_s$ with probability $1/n$ when $p\ne\ell_s$, stays otherwise, and moves to a uniform position when $p=\ell_s$. Call this physical one-step matrix $M_{\ell_s}$. Following~\cite[Section~2.1]{MPS04b}, put the card in the \emph{state} $j=(s-p)\bmod n$ before step $s$. In states the card performs the time-homogeneous chain on $\Z_n$
+\begin{lemma}\label{lem:projected-defect}
+Let \(1\le k\le n/4\), let \(\ell\in\{0,2\}\), and let \(P_k\) be
+orthogonal projection in the sharp tensor norm onto \(W_k\).
+For \(Y=S_{k,\ell}R_k\) and \(Z=T^{\otimes k}\),
 \[
- M(0,k)=\tfrac1n\ (k\in\Z_n),\qquad M(j,1)=\tfrac1n,\quad M(j,j+1)=1-\tfrac1n\quad(1\le j\le n-1),
+ Yf=P_k(Zf+D_{\perp}f+D_\mathrm{err}f),\qquad Zf\perp_\sharp D_{\perp}f,
+ \quad f\in W_k.
+ \tag{14}
 \]
-with $j+1$ read modulo $n$. If $\Phi_s$ is the permutation matrix of $p\mapsto(s-p)\bmod n$, then $M_{\ell_s}=\Phi_sM\Phi_{s+1}^{T}$, so for every $s_0$ and $H\ge1$,
-\begin{equation}\label{eq:frames}
- M_{\ell_{s_0}}M_{\ell_{s_0+1}}\cdots M_{\ell_{s_0+H-1}}=\Phi_{s_0}M^H\Phi_{s_0+H}^{T}.
-\end{equation}
-Write $N=n-1$, $q=1-1/n$ and $p_n(\gamma)=N\gamma^n-n\gamma^{n-1}+1$.
-
-\begin{lemma}[after Mossel--Peres--Sinclair]\label{lem:spectral}
-The polynomial $p_n$ has a double root at $1$ and $n-2$ simple roots $\gamma\ne1$, all with $|\gamma|<1$. For each such root put $A=n-N\gamma$. Then $A\gamma^{N}=1$, so $|A|=|\gamma|^{-N}$, and $\theta=q\gamma$ is an eigenvalue of $M$ with right and left eigenvectors
+The two remainder operators satisfy
 \[
- f(j)=A\gamma^{j-1}-1,\qquad w(j)=\gamma^{1-j}-1\qquad(1\le j\le n),
-\]
-where index $n$ stands for the state $0$ (so $f(0)=0$ and $w(0)=A-1$). The spectrum of $M$ is $\{1,0\}\cup\{q\gamma\}$ and consists of $n$ distinct numbers. For $t\ge1$ and $i,j\in\Z_n$,
-\begin{equation}\label{eq:specdec}
- nM^t(i,j)-1=\sum_{\gamma}\frac{(q\gamma)^t f(i)w(j)}{A-1}.
-\end{equation}
-\end{lemma}
-
-\begin{proof}
-The eigenvalue equation and the polynomial $p_n$ are those of~\cite[Section~2.1, (3)--(6)]{MPS04b}. We verify the facts used below. The strict inequality $|\gamma|<1$, the left eigenvectors and~\eqref{eq:specdec} are not stated in~\cite{MPS04b}. We have $p_n'(\gamma)=nN\gamma^{n-2}(\gamma-1)$ and $p_n(0)=1$, so $1$ is a double root and the other roots are simple. Also $p_n(\gamma)=(\gamma-1)\big(N\gamma^N-\sum_{h<N}\gamma^h\big)$. If $|\gamma|\ge1$ and $\gamma\ne1$, then $|\sum_{h<N}\gamma^h|<N|\gamma|^N$ (for $|\gamma|>1$ because $|\gamma|^h<|\gamma|^N$ for $h<N$, and for $|\gamma|=1$ because the terms $1$ and $\gamma$ differ, so the triangle inequality is strict), so the second factor does not vanish; the case $|\gamma|>1$ is~\cite[Lemma~2.1]{MPS04b}. The identity $A\gamma^N=n\gamma^N-N\gamma^n=1-p_n(\gamma)$ gives $A\gamma^N=1$. From it, $A\sum_{h=0}^{N}\gamma^h=(A-A\gamma^n)/(1-\gamma)=(A-\gamma)/(1-\gamma)=n$ and $\sum_{h=0}^N\gamma^{-h}=A\sum_{h=0}^N\gamma^h=n$, so $\sum_jf(j)=\sum_jw(j)=0$. For $1\le j\le n-1$, $(Mf)(j)=qf(j+1)+f(1)/n=qA\gamma^j-q+(A-1)/n$, and $(A-1)/n=q(1-\gamma)$ by the definition of $A$; hence $(Mf)(j)=q\gamma f(j)$. Also $(Mf)(0)=\frac1n\sum f=0=q\gamma f(0)$. For the left eigenvector, $(wM)(1)=\frac1n\sum_jw(j)=0=q\gamma\,w(1)$, and for $2\le k\le n$, $(wM)(k)=qw(k-1)+w(0)/n=q\gamma^{2-k}-q+q(1-\gamma)=q\gamma w(k)$. The eigenvalue $1$ has the constant eigenvectors, and $0$ is an eigenvalue because $Mv=0$ for the vector $v$ with $v(1)=n-1$ and $v(j)=-1$ for $j\ne1$ (compare~\cite[Section~2.1]{MPS04b}): row $0$ of $M$ gives $\frac1n\sum_jv(j)=0$, and row $j\ge1$ gives $\frac1nv(1)+q\,v(j+1)=\frac{n-1}n-q=0$, since $j+1\ne1$ in $\Z_n$. The numbers $q\gamma$ are distinct, nonzero and different from $1$, so $M$ has $n$ distinct eigenvalues and is diagonalizable. Since $\sum_j w(j)f(j)=\sum_j(A-\gamma^{1-j}-A\gamma^{j-1}+1)=n(A-1)\ne0$, the spectral projection for $q\gamma$ is $f\,w^{T}/(n(A-1))$. The projection for $1$ is $J=\frac1n\mathbf 1\mathbf 1^T$, and the term of the eigenvalue $0$ vanishes for $t\ge1$, which gives~\eqref{eq:specdec}.
-\end{proof}
-
-\begin{lemma}[The roots]\label{lem:roots}
-\begin{enumerate}
-\item[(i)] Every nonzero root $z$ of $e^z=1+z$ has $\Re z>0$ and $|1+z|=e^{\Re z}$. The roots with positive imaginary part are $z_j=x_j+iy_j$, $j\ge1$, with $y_j\in(2\pi j,2\pi j+\pi/2)$, one for each $j$, and the others are their conjugates. Moreover $y_1>2\pi+\pi/4$, $|1+z_1|<4\pi$, and $|1+z_j|>4\pi$ for $j\ge2$. We write $\zeta=z_1=x+iy$ and $a=1+x$.
-\item[(ii)] For each root $\gamma\ne1$ of $p_n$ put $z=A-1=N(1-\gamma)$. These $z$ are exactly the zeros of the polynomial $h_n(z)=[(1+z)(1-z/N)^N-1]/z^2$, and $|h_n(0)|\ge1/2$. For $u\ge2$, at most $5u$ of them satisfy $|1+z|\le u$.
-\item[(iii)] There is an absolute $n_0$ such that for $n\ge n_0$, exactly two roots $\gamma_n,\bar\gamma_n$ of $p_n$ have $|A|<4\pi$, and their $z$ satisfy $|z-\zeta|=O(1/n)$, respectively $|z-\bar\zeta|=O(1/n)$. Hence $m_n:=\min_\gamma|A|=e^{x}+O(1/n)$, and the largest modulus of a nontrivial eigenvalue of $M$,
-\[
- \kappa_n=|q\gamma_n|=q\,m_n^{-1/N},\qquad\text{satisfies}\qquad -n\log\kappa_n=a+O(1/n).
-\]
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(i) From $\int_0^1e^{sz}ds=(e^z-1)/z=1$: if $\Re z\le0$ and $z\ne0$, then $|\int_0^1e^{sz}ds|<1$. Hence $\Re z>0$, and $|1+z|=|e^z|=e^{\Re z}$. Writing $z=x+iy$ with $y>0$, the equations $e^x\cos y=1+x$ and $e^x\sin y=y$ force $\cos y>0$ and $\sin y>0$, so $y\in(2\pi j,2\pi j+\pi/2)$ for some $j\ge0$, and $x=\log(y/\sin y)$, $y\cot y=1+x$. For $j=0$ this gives $\tan y=y/(1+x)<y$, which is impossible on $(0,\pi/2)$. For $j\ge1$ the function $g(y)=y\cot y-1-\log(y/\sin y)$ has $g'(y)=-[(y\cot y-1)^2+y^2]/y<0$, tends to $+\infty$ as $y\downarrow2\pi j$, and equals $-1-\log y<0$ at $2\pi j+\pi/2$, so there is exactly one root in each interval (existence is~\cite[Lemma~2.2]{MPS04b}). For $j=1$, $g(2\pi+\pi/4)=2\pi+\pi/4-1-\log((2\pi+\pi/4)\sqrt2)>0$, so $y_1\in(2\pi+\pi/4,2\pi+\pi/2)$, where $\sin y>1/\sqrt2$, and $|1+z_1|=y_1/\sin y_1<\sqrt2(2\pi+\pi/2)<4\pi$. For $j\ge2$, $|1+z_j|=y_j/\sin y_j\ge y_j>4\pi$.
-
-(ii) The map $\gamma\mapsto z=N(1-\gamma)$ is a bijection, and $A\gamma^N=1$ reads $(1+z)(1-z/N)^N=1$. The polynomial $(1+z)(1-z/N)^N-1=-\frac{N+1}{2N}z^2+O(z^3)$ vanishes to order exactly two at $z=0$ (the double root $\gamma=1$), so $h_n$ is a polynomial of degree $n-2$ whose zeros are the $z$ of the $n-2$ nontrivial roots, and $h_n(0)=-\frac{N+1}{2N}$. If $|1+z|\le u$ then $|z|\le R:=u+1$. On $|z|=2R$ we have $|1-z/N|^N\le e^{|z|}$, hence $|h_n(z)|\le((1+2R)e^{2R}+1)/(4R^2)\le e^{2R}$ since $R\ge3$. Jensen's formula bounds the number of zeros in $|z|\le R$ by $\log(e^{2R}/|h_n(0)|)/\log2\le(2u+2+\log2)/\log2\le5u$.
-
-(iii) Uniformly on compact sets, $(1-z/N)^N=e^{-z}(1+O(1/n))$, so $h_n\to h_\infty(z)=[(1+z)e^{-z}-1]/z^2$ with error $O(1/n)$. The zeros of $h_\infty$ are the nonzero roots of $e^z=1+z$. By (i), on the closed disc $D=\{|1+z|\le4\pi\}$ these are $\zeta,\bar\zeta$, both in the interior, and there are none on $\partial D$. They are simple, since the derivative of $(1+z)e^{-z}-1$ is $-ze^{-z}\ne0$ there. By Hurwitz's theorem, for large $n$ the polynomial $h_n$ has exactly two zeros in $D$, and by Rouch\'e's theorem on circles of radius $K/n$ around $\zeta$ and $\bar\zeta$ they lie within $O(1/n)$ of them, as in~\cite[Lemma~2.2]{MPS04b}. All other zeros have $|1+z|>4\pi>e^x+1$. Then $m_n=|1+z_n|=e^x+O(1/n)$. Since $|q\gamma|=q|A|^{-1/N}$ decreases in $|A|$, we get $\kappa_n=q\,m_n^{-1/N}$ and $-n\log\kappa_n=-n\log q+\frac nN\log m_n=1+x+O(1/n)$.
-\end{proof}
-
-\begin{remark}\label{rem:constants}
-The script \texttt{code/constants.py} (output in \texttt{data/constants.txt}) computes $\zeta=2.08884301561304+7.46148928565425\,i$, $a=3.08884301561304$, $1/(2a)=0.16187290758147$, $1/|1+\zeta|=0.123830322718995$, $|1+\zeta|=e^x=8.07556645288953<4\pi$, the identity $\zeta=-1-W_{-2}(-1/e)$ for the Lambert $W$ function~\cite{CGHJK96} in the branch numbering of \texttt{mpmath} (substitute $u=-(1+z)$ in $e^z=1+z$ to get $ue^u=-1/e$), $g(2\pi+\pi/4)=3.766$ and $g(2\pi+\pi/2)=-3.061$, and the next root $z_2=2.66406814243+13.8790560027\,i$ with $|1+z_2|=14.3545669$ and $1/(2(1+\Re z_2))=0.136460344$. The scripts were run with Python~3.13.5, numpy~2.5.5 and mpmath~1.4.1.
-\end{remark}
-
-\begin{proposition}[Uniform one-card density bound]\label{prop:onecard}
-There are absolute constants $n_0$ and $C_0\ge1$ such that for all $n\ge n_0$ and $t\ge4n$,
-\[
- \max_{i,j\in\Z_n}|nM^t(i,j)-1|\le C_0\,\kappa_n^t .
-\]
-The same bound holds for $\max_{p,p'}|nM^{(H)}(p,p')-1|$, where $M^{(H)}=M_{\ell_{s_0}}\cdots M_{\ell_{s_0+H-1}}$ is the physical $H$-step matrix of any $H\ge4n$ consecutive steps.
-\end{proposition}
-
-\begin{proof}
-Let $n\ge n_0$ with $n_0$ from Lemma~\ref{lem:roots}(iii), enlarged so that $m_n\in[e^x/2,2e^x]$ (note $e^x/2>4$). Every root has $|A|\ge m_n\ge4$. In~\eqref{eq:specdec}, $|f(i)|\le|A|+1$ and $|w(j)|\le|\gamma|^{-N}+1=|A|+1$ because $|\gamma|<1$, while $|A-1|\ge|A|-1\ge\frac34|A|$. Each term is therefore at most $3|A|\,q^t|\gamma|^t=3q^t|A|^{1-t/N}$. For $k\ge0$, Lemma~\ref{lem:roots}(ii) with $u=2^{k+1}m_n$ shows that at most $5\cdot2^{k+1}m_n$ roots have $2^km_n\le|A|<2^{k+1}m_n$. Each of them contributes at most $3q^t(2^km_n)^{1-t/N}$, because $1-t/N<0$. Since $t/N>4$,
-\[
- |nM^t(i,j)-1|\le 30\,m_n^{2}\,q^tm_n^{-t/N}\sum_{k\ge0}2^{k(2-t/N)}\le 40\,m_n^2\kappa_n^t\le 160\,e^{2x}\kappa_n^t .
-\]
-The second statement follows from~\eqref{eq:frames}, since permutation matrices do not change the maximal entry of $|nM^H-1|$.
-\end{proof}
-
-\begin{remark}\label{rem:onecard}
-The script \texttt{code/onecard.py} (output in \texttt{data/onecard.txt}) checks~\eqref{eq:specdec} against matrix powers for $n=5,8,13,31$ and $t\in\{1,2,n,4n\}$; the largest discrepancy is $3.8\times10^{-13}$. It also computes $-n\log\kappa_n=3.1807,\,3.1127,\,3.0949,\,3.0904$ for $n=16,64,256,1024$, and the ratio $\max_{i,j}|nM^t(i,j)-1|/\kappa_n^t$, evaluated through~\eqref{eq:specdec} so that rounding does not dominate when $\kappa_n^t$ is small. Maximized over $4n\le t\le12n$, this ratio equals $15.18$, $16.54$ and $16.85$ for $n=16,64,256$, attained near $t=4.6n$--$4.8n$; at $t=4n$ and $n=1024$ it equals $17.72$. These values are well below the constant $160e^{2x}$ of the proof. The value of $n_0$ is not made explicit; it comes from Hurwitz's and Rouch\'e's theorems in Lemma~\ref{lem:roots}(iii) and from the requirement $m_n\in[e^x/2,2e^x]$ in Proposition~\ref{prop:onecard}.
-\end{remark}
-
-\section{Harmonic tuple functions}\label{sec:harmonic}
-
-Fix $1\le m\le n-1$. Call $f\in L^2(I_m)$ \emph{harmonic} if for every coordinate $i$ and every choice of the other coordinates,
-\[
- \sum_{y\notin\{x_k:k\ne i\}}f(x_1,\dots,x_{i-1},y,x_{i+1},\dots,x_m)=0,
-\]
-and let $H_m$ be the space of harmonic functions.
-
-\begin{lemma}\label{lem:harmonic}
-$W_m\subseteq H_m$, and $H_m$ is invariant under $\pi(g)$ for every $g\in S_n$.
-\end{lemma}
-
-\begin{proof}
-The deletion map $\Delta_i:L^2(I_m)\to L^2(I_{m-1})$, which sums over the $i$-th coordinate, intertwines the two actions of $S_n$, so its kernel is invariant. By Young's rule (Section~\ref{sec:tuples}, with $m-1$ in place of $m$), every constituent of $L^2(I_{m-1})$ has $\lambda_1\ge n-m+1$. By Schur's lemma $\Delta_i$ vanishes on $W_m$. Finally, $H_m=\bigcap_i\ker\Delta_i$.
-\end{proof}
-
-For $x\in I_m$ write $x^{i\to\ell}$ for $x$ with $x_i$ replaced by $\ell$, and $x^{(ij)}$ for $x$ with the entries $x_i,x_j$ exchanged. For a slot permutation $\varpi\in S_m$ let $(S_\varpi f)(x)=f(x_{\varpi(1)},\dots,x_{\varpi(m)})$.
-
-\begin{lemma}[Harmonic star rule]\label{lem:star}
-Let $f\in H_m$, $x\in I_m$, $\ell\in\Z_n$ and $e\in\{0,1\}$. If $\ell\notin\{x_1,\dots,x_m\}$, then
-\[
- (P^{(e)}_\ell f)(x)=\Big(1-\frac{m+2e}{n}\Big)f(x)+\frac1n\sum_{i=1}^mf(x^{i\to\ell}).
-\]
-If $x_i=\ell$, then
-\[
- (P^{(e)}_\ell f)(x)=\frac1n\Big(\sum_{j\ne i}f(x^{(ij)})-2e\,f(x)\Big).
+ \|D_{\perp}f\|_\sharp\le C\rho^k (k/n)\|E_{\mathrm a}f\|_\sharp,\qquad
+ \|D_\mathrm{err}f\|_\sharp\le C\rho^k (k/n)^{3/2}\|E_{\mathrm a}f\|_\sharp.
 \]
 \end{lemma}
 
 \begin{proof}
-Let $e=0$. If $\ell\notin x$, the $n-m$ choices $r\notin x$ fix $x$ and the choice $r=x_i$ moves the card in $x_i$ to $\ell$. If $x_i=\ell$, the choice $r=\ell$ and the choices $r\notin x$ give $\frac1n\big(f(x)+\sum_{r\notin x}f(x^{i\to r})\big)$, which is $\frac1n$ times the harmonic sum over the $i$-th coordinate and hence vanishes. The choices $r=x_j$, $j\ne i$, give $f(x^{(ij)})$. The case $e=1$ follows from $P^{(1)}_\ell=P^{(0)}_\ell-\frac2nI$.
+In the two defect terms of (9) we replace the point vectors \(e_x\)
+by the vectors \(u_x\) defined next. After the replacement each term
+is orthogonal to the range of \(Z\) or is killed by \(P_k\), and the
+replacement errors form \(D_\mathrm{err}\).
+Set \(u_x=w_xK^{-1}e_x\), so \(\|u_x-e_x\|_\sharp\le C/\sqrt n\)
+by Lemma \ref{lem:metric-site}. Each of the families \((u_x)_x\) and
+\((e_x)_x\) has bounded synthesis norm in the sharp norm, since its
+synthesis is the counting orthogonal projection onto \(V\) composed
+with bounded operators, including the diagonal of weights \(w_x\)
+for the first family. The tensor with \(u_x\) in each of two
+coordinates is orthogonal to \(W_k\), regardless of the other
+coordinates, by vanishing of evaluation with those two sites equal.
+
+Use (9) after rotation. The unperturbed factor \(T\) has range in
+the kernel of evaluation at \(0\), hence orthogonal to \(u_0\).
+In the one-coordinate defect replace its output vector \(e_0\) by
+\(u_0\), keeping the scalar functional unchanged. After rotation this
+functional is proportional to \(\alpha\), with bounded multiplier.
+The resulting terms have mutually orthogonal ranges for distinct
+choices of the active output coordinate. They are bounded together,
+before multiplication by \(q_*\), by \(C\rho^{k-1}\|E_{\mathrm a}f\|_\sharp\).
+The errors of replacement are bounded together by
+\(C n^{-1/2}\rho^{k-1}\sqrt k\|E_{\mathrm a}f\|_\sharp\), using
+\(\sum_i\|Q_{\mathrm a}^{(i)}f\|_\sharp^2=\|E_{\mathrm a}f\|_\sharp^2\).
+
+For the pair defect, write \(g(x)=f_2(x,0)+f_2(0,x)\), where \(f_2\)
+is the input in the pair after rotation with the other coordinates
+left as tensor coefficients. Its value at \((0,0)\) vanishes, so
+\(g(0)=0\) and \(g\) is centered. In the two affected coordinates the
+exact output of \(W\) is
+\[
+ e_0\otimes g+g\otimes e_0-\sum_x g(x)e_x\otimes e_x.
+ \tag{15}
+\]
+This follows by evaluating at \((0,x),(x,0),(x,x)\) and at the other
+pairs; the constant terms of the centered vectors cancel because
+\(\sum_x g(x)=0\). In (15) replace \(e_0\) by \(u_0\) in the first
+two terms, and replace \(e_x\otimes e_x\) by \(u_x\otimes u_x\) in
+the sum. The corrected sum is killed by \(P_k\). Its replacement
+error as an operator from \(g\) to two coordinates is \(O(n^{-1/2})\).
+For example, the squared norm of
+\(\sum_x g(x)(e_x-u_x)\otimes e_x\) is bounded by
+\(C\sum_x |g(x)|^2\|e_x-u_x\|_\sharp^2\) by the synthesis bound for
+\((e_x)_x\). The term with \(u_x\) in one factor and difference in
+the other obeys the same bound. These estimates also hold with
+Hilbert-space coefficients by tensoring the maps with the identity.
+
+Both the original and corrected pair terms use only the input where
+at least one of the two coordinates has the Riesz direction of
+\(\alpha\). The projection onto these two input alternatives, acting
+on \(f\), has norm \((\|Q_{\mathrm a}^{(i)}f\|_\sharp^2+
+\|Q_{\mathrm a}^{(j)}f\|_\sharp^2)^{1/2}\), since double evaluation
+vanishes. Taking the replacement errors in absolute norm over all
+pairs therefore costs at most
+\(C n^{-1/2}\rho^{k-2}(k-1)\sqrt k\|E_{\mathrm a}f\|_\sharp\).
+Before projection, the two corrected terms with one copy of \(u_0\)
+lie in the one-active output sector of coordinate \(i\) or \(j\),
+since \(g(0)=0\) and the remaining factors are \(T\).
+For a test vector \(h\), let \(h_i\) be its
+orthogonal component in the sector with precisely coordinate \(i\)
+in the direction of \(u_0\). Pairing all surviving terms with \(h\) and
+using Cauchy--Schwarz over pairs bounds the absolute pairing by
+\begin{multline*}
+ C\rho^{k-2}
+ \left(\sum_{i<j}\bigl(\|Q_{\mathrm a}^{(i)}f\|_\sharp^2+
+                         \|Q_{\mathrm a}^{(j)}f\|_\sharp^2\bigr)\right)^{1/2}
+ \left(\sum_{i<j}(\|h_i\|_\sharp^2+\|h_j\|_\sharp^2)\right)^{1/2}
+ \\
+ \le C\rho^{k-2}(k-1)\|E_{\mathrm a}f\|_\sharp\|h\|_\sharp .
+\end{multline*}
+Let \(D_\perp\) collect the corrected terms with one active output
+coordinate and \(D_\mathrm{err}\) collect the replacement errors, with the
+coefficients from the expanded swap included. The remaining terms
+are the repeated-site tensors killed by \(P_k\). Every vector in
+the range of \(Z\) has zero evaluation at site \(0\) in each
+coordinate, so \(Zf\) is orthogonal to \(D_{\perp}f\) before applying \(P_k\).
+The norm bounds follow from \(q_*=O(k/n)\), \(p=O(1/n)\) and the
+uniform lower bound on \(\rho\). The pair sum is empty for \(k=1\).
 \end{proof}
 
-\begin{remark}\label{rem:identities}
-Part (a) of \texttt{code/identities.py} (output in \texttt{data/identities\_output.txt}) computes $\dim H_m$ as the null space of the deletion maps and finds it equal to $\dim W_m=\sum_{\nu\vdash m}f^\nu d_{(n-m,\nu)}$ for $(n,m)\in\{(6,2),(7,2),(7,3),(8,3),(8,4)\}$. Only the inclusion of Lemma~\ref{lem:harmonic} is used below. Part (b) checks Lemma~\ref{lem:star} on a basis of $H_m$ for all active sites, $(n,m)\in\{(7,2),(8,3),(8,4)\}$ and $e\in\{0,1\}$; the largest discrepancy is $4.5\times10^{-16}$.
-\end{remark}
+\begin{proof}[Proof of Theorem \ref{th:full-cutoff}]
+We first bound the sharp norm of one step on \(W_k\) and then sum the
+layers.
+Put \(\sigma=k/n\) and take \(\|f\|_\sharp=1\).
+Write \(x=\|E_{\mathrm r}f\|_\sharp\) and
+\(y=\|E_{\mathrm a}f\|_\sharp\). Equations (11)--(12)
+give \(y\le\min(1,x+C\sqrt\sigma)\) and
+\(\rho^{-2k}\|Zf\|_\sharp^2=1-x^2\).
+By (14), projection contractivity bounds \(\|Yf\|_\sharp\) by
+\(\|Zf+D_\perp f\|_\sharp+\|D_\mathrm{err}f\|_\sharp\).
+The first norm is evaluated by orthogonality in the ambient
+tensor space, giving
+\[
+ \rho^{-k}\|Yf\|_\sharp\le
+ \sqrt{1-x^2+C\sigma^2y^2}+C\sigma^{3/2}y.
+\]
+The tangent bound \(\sqrt{1+u}\le 1+u/2\) for \(u\ge-1\),
+with \(y\le 1\) in the square root and
+\(y\le x+C\sqrt\sigma\) in the last term, bounds this by
+\(1-x^2/2+C\sigma^{3/2}x+C\sigma^2\).
+Completing the square gives an additional \(O(\sigma^3)\), so
+\[
+ \|Y|_{W_k}\|_\sharp\le \rho^k(1+C\sigma^2).
+\]
 
-\section{The block estimate}\label{sec:block}
+Fix \(\kappa>\gamma b_{\mathrm{cmp}}\) and put
+\(t=\lceil n\log n/(2\gamma)+cn\rceil\) for fixed real \(c\).
+For sufficiently large \(n\) we have
+\(n\le t\le n\log n\). Use Lemma \ref{lem:ordered-sweep}
+for the first \(n\) steps and the operator-norm bound for the
+remaining steps. Choose absolute constants \(0<m_\sharp\le M_\sharp\)
+with \(m_\sharp I\le K\le M_\sharp I\). On the tensor space,
+\(m_\sharp^k\|h\|^2\le\|h\|_\sharp^2\le M_\sharp^k\|h\|^2\),
+and these bounds hold on \(W_k\) by restriction of the quadratic forms.
+As \(Y\) preserves \(W_k\), the product inequality for Hilbert--Schmidt norm gives
+\[
+ \|Y^t|_{W_k}\|_{\mathrm{HS}}
+ \le (M_\sharp/m_\sharp)^{k/2}\|Y|_{W_k}\|_\sharp^{t-n}
+              \|Y^n|_{W_k}\|_{\mathrm{HS}}.
+\]
+The norm conversion acts on the whole post-sweep power. Since
+\(\log\rho=-v/n+O(n^{-2})\), this gives
+\[
+ \|Y^t|_{W_k}\|_{\mathrm{HS}}^2
+ \le [C_2(1+k^2/n)]^k\exp\bigl(-2vkt/n+C_3 t(k/n)^2\bigr).
+\]
+For \(1\le k\le\kappa n/\log n\), the error satisfies
+\(t(k/n)^2\le\kappa k\). For \(\ell=0\), the action of
+\(a_{k,0}Y\) on \(W_k\) contains \(f^{\bar\nu}\) copies of
+the adjoint of each row-deficit block \(L_\nu\). The copies are
+orthogonal in counting norm, and adjointing preserves the
+Hilbert--Schmidt norm of their powers. Thus (6) gives
+\[
+ \sum_{\nu:\,\nu_1=n-k}d_\nu\|L_\nu^t\|_{\mathrm{HS}}^2
+ \le \binom nk\sum_{\nu:\,\nu_1=n-k}
+       f^{\bar\nu}\|L_\nu^t\|_{\mathrm{HS}}^2
+ \le \binom nk a_{k,0}^{2t}\|Y^t|_{W_k}\|_{\mathrm{HS}}^2 .
+\]
+For the column layer, twisting each copy of the row shape \(\nu\)
+by sign gives shape \(\nu'\) with the same dimension. Counting
+orthogonality persists under the twist, and the scalar sign factor
+has modulus one. The resulting inequality uses \(Y\) with
+\(\ell=2\) and the factor \(a_{k,2}^{2t}\).
+Using \(\binom nk\le n^k/k!\) and
+\(a_{k,\ell}\le e^{-(k+\ell)/n}\), each layer is bounded by
+\[
+ e^{-2\ell t/n}\frac{[C_\kappa e^{-2\gamma c}(1+k^2/n)]^k}{k!},
+\]
+with \(\ell=0\) for rows and \(\ell=2\) for columns.
+Dropping the first factor gives the further upper bound
+\[
+ \left[e C_\kappa e^{-2\gamma c}\left(\frac1k+\frac kn\right)\right]^k .
+\]
+For \(c\) in any compact interval, the bracket is at most \(1/2\)
+once \(k\) and \(n\) are large enough, since \(k/n\le\kappa/\log n\).
+This makes the tail uniformly summable. For each fixed \(k\), the
+column bound tends to zero and the row bound has limsup at most
+\((C_\kappa e^{-2\gamma c})^k/k!\).
+The shapes with \(j_\nu\ge\kappa n/\log n\) contribute exponentially
+little by (3), since \(\kappa/\gamma>b_{\mathrm{cmp}}\).
+At \(j_\nu=0\) the only nontrivial shape is sign, with contribution
+\((1-2/n)^{2t}=o(1)\). First summing through a fixed deficit and
+then taking it to infinity gives
+\[
+ \limsup_{n\to\infty}\chi^2(\mu^{*t},U)
+ \le \exp(C_\kappa e^{-2\gamma c})-1.
+\]
+Fixing any one admissible \(\kappa\) makes the constant absolute.
+The total-variation upper bound follows from Cauchy--Schwarz.
+The lower bound in Section \ref{sec:lower} gives the matching location.
+The order-\(n\) lower bound on the window follows from the score
+estimate in Theorem \ref{th:tracked} at \(k=n\). That estimate uses
+only the upper bound just established and the one-card estimates.
+By monotonicity, the full-sweep mixing time in transposition units
+is \(n\lceil t_n(\epsilon)/n\rceil\). The rounding adds fewer than
+\(n\) steps. Two levels separated by at least \(n\) steps remain
+separated by at least one sweep after rounding.
+\end{proof}
 
-Fix $e\in\{0,1\}$, $n\ge8$ and $1\le m\le n/4$, and put
-\[
- \beta=1-\frac{m+2e}{n},\qquad r=\frac1{n\beta}=\frac1{n-m-2e}\le\frac2n .
-\]
-Let $V=\{g\in\C^{\Z_n}:\sum_pg(p)=0\}$, $J=\frac1n\mathbf1\mathbf1^T$, and $P_V=I-J$. For an active site $\ell$ define $n\times n$ matrices on $\Z_n$:
-\[
- T_\ell(p,p')=\mathbf 1_{p\ne\ell}\mathbf 1_{p'=p},\quad U_\ell(p,p')=\mathbf 1_{p\ne\ell}\mathbf 1_{p'=\ell},\quad D_\ell(p,p')=\mathbf 1_{p=\ell}\mathbf 1_{p'=\ell},\quad R_\ell=T_\ell+rU_\ell .
-\]
-On functions on $\Z_n^m$ (all $m$-tuples, repetitions allowed), a subscript $i$ places a matrix in coordinate $i$; $Y_{-S}$ places $Y$ in all coordinates outside $S$, and $U_S$ places $U$ in the coordinates of $S$. Let $\Pi_i=\{(i\,j):j\ne i\}$, together with the identity if $e=1$, and give these slot permutations the coefficients $c_{(ij)}=1$ and $c_{\mathrm{id}}=-2$. Define
-\[
- Q_\ell=T_\ell^{\otimes m}+r\sum_iU_{\ell,i}T_{\ell,-i}+r\sum_iD_{\ell,i}T_{\ell,-i}\sum_{\varpi\in\Pi_i}c_\varpi S_\varpi .
-\]
-The $m$ coordinates are the marked cards of Section~\ref{sec:tuples}, and $T$, $U$, $D$ say that a marked card stays away from the active site, moves to it, or sits on it.
+\section{Tracking any number of cards}\label{sec:tracked}
 
-\begin{lemma}[Expansion]\label{lem:expansion}
-\begin{enumerate}
-\item[(i)] Extend $f\in H_m$ by zero to $F$ on $\Z_n^m$. Then $F\in V^{\otimes m}$, and for all sites $\ell_1,\dots,\ell_H$ and all $x\in I_m$,
+We now observe only the \(k\) cards that start at a set \(X\)
+of sites, and find their mixing time.
+
+Let \(X\subseteq D_n\) be the starting sites of \(k\) tracked cards.
+Label the cards by their initial sites. Write \(p_{X,t}\) for the law of
+their ordered positions at time \(t\), and \(U_{n,k}\) for the uniform law
+on distinct ordered \(k\)-tuples. Put
 \[
- (Q_{\ell_1}\cdots Q_{\ell_H}F)(x)=\beta^{-H}\big(P^{(e)}_{\ell_1}\cdots P^{(e)}_{\ell_H}f\big)(x).
+ d_{n,k}(t)=\max_{|X|=k}\|p_{X,t}-U_{n,k}\|_{\TV},\qquad
+ t_{n,k}(\epsilon)=\min\{t\ge0:d_{n,k}(t)\le\epsilon\}.
 \]
-\item[(ii)] Writing $R,U,D$ for $R_\ell,U_\ell,D_\ell$,
+The order of the tracked labels does not affect the distance.
+The rotating tuple kernel preserves \(U_{n,k}\), as every increment
+is a permutation of sites. Thus the distance is nonincreasing.
+Pymar asks about cutoff for partial mixing as well as full mixing
+\cite[Section 5]{pymar}.
+
+\begin{theorem}\label{th:tracked}
+Uniformly in \(1\le k\le n\) for each fixed \(0<\epsilon<1\),
 \[
- Q_\ell=R^{\otimes m}+\sum_{|S|\ge2}(-1)^{|S|-1}(|S|-1)r^{|S|}\,U_SR_{-S}+\sum_{i}\sum_{S\subseteq[m]\setminus\{i\}}r(-r)^{|S|}\,D_iU_SR_{-(S\cup\{i\})}\sum_{\varpi\in\Pi_i}c_\varpi S_\varpi .
+ t_{n,k}(\epsilon)=\frac{n\log k}{2\gamma}+O_\epsilon(n).
 \]
-\item[(iii)] $S_\varpi Q_\ell=Q_\ell S_\varpi$ for every $\varpi\in S_m$.
-\end{enumerate}
+The worst-case projection has cutoff if and only if \(k\to\infty\).
+In that case the window has order \(n\). There are fixed levels
+\(0<\epsilon_1<\epsilon_2<1\) with
+\(t_{n,k}(\epsilon_1)-t_{n,k}(\epsilon_2)\ge n\)
+for all sufficiently large \(n\), uniformly in \(k\).
+\end{theorem}
+
+In words, the cards that start at the worst set of \(k\) sites mix at
+time \(n\log k/(2\gamma)\), up to \(O(n)\) steps, and the mixing is
+abrupt exactly when \(k\) grows.
+
+\begin{proof}
+The upper bound repeats the proof of Theorem~\ref{th:full-cutoff}
+with an average over the untracked cards inserted. The lower bound
+uses the score restricted to \(X\).
+Let \(H_X\) be the subgroup fixing \(X\) pointwise, and let \(A_X\)
+denote averaging over this subgroup in any unitary representation.
+Right multiplication by a uniform element of \(H_X\) completes
+the observed positions uniformly on each fiber. All fibers have
+size \((n-k)!\), so this lift preserves chi-squared distance from
+uniform. Plancherel and taking adjoints give
+\[
+ \chi^2(p_{X,t},U_{n,k})
+   =\sum_{\nu\ne(n)} d_\nu\|A_X (L_\nu^*)^t\|_{\mathrm{HS}}^2 .
+ \tag{16}
+\]
+By branching, only shapes with \(\nu_1\ge n-k\) occur.
+Suppose first that \(k\le n/4\), and use \(j\) for row deficit
+and tensor degree in Sections 6--7, with \(1\le j\le k\) and \(\ell=0\).
+Let \(D_X\) restrict functions to tuples in \(X^j\).
+For any \(H_X\)-invariant \(h\in W_j\),
+\[
+ \|h\|^2\le\left(1+\frac{k}{n-k-j+1}\right)^j\|D_X h\|^2 .
+ \tag{17}
+\]
+Indeed, fix all but one coordinate. If those sites are distinct, the
+slice is constant on the unused sites outside \(X\), of which there
+are at least \(n-k-j+1\). The sum of its values there is minus the
+sum on \(X\), by centering and vanishing on repetitions. Cauchy--Schwarz
+bounds the squared norm outside \(X\) by \(k/(n-k-j+1)\) times that
+on \(X\). A repeated fixed tuple gives the zero slice. Iterate in all
+coordinates. At \(j=1\) the values \(n-k\) on \(X\) and \(-k\) off it
+give equality. The constant function would violate (17) without centering.
+
+Let \(B=a_{j,0}^{-n}C_*\) in degree \(j\) for a cyclic sweep, so
+\(B|_{W_j}=Y^n\). Apply (7) to the at most \(k^j\) rows retained by
+\(D_X\). The same normalization as in Lemma \ref{lem:ordered-sweep}
+gives
+\[
+ \|D_X B\|_{\mathrm{HS}}^2
+ \le [C(k/n)(1+j^2/n)]^j\le j! (C' k/n)^j .
+ \tag{18}
+\]
+Since \(D_X A_X=D_X\), apply (17) to the images of an orthonormal
+basis of \(W_j\) and then (18). Thus
+\(\|A_X Y^n|_{W_j}\|_{\mathrm{HS}}^2\le[C_1'(k/n)(1+j^2/n)]^j\),
+as the factor in (17) is at most \(2^j\).
+Use the factorization \(A_X Y^t=(A_X Y^n)Y^{t-n}\).
+At \(t=\lceil n\log k/(2\gamma)+cn\rceil\) for fixed \(c\ge1\),
+we have \(n\le t\le n\log n\) for large \(n\). The norm estimate
+of Section 7 applies to the second factor. Each copy carries the same
+subgroup average, so (6) bounds the ratio of dimension to multiplicity
+by \(\binom nj\). For \(j\le\kappa n/\log n\), we have
+\(t(j/n)^2\le\kappa j\), and the layer of (16) is bounded by
+\[
+ \binom nj [C_1'(k/n)(1+j^2/n)]^j
+       e^{-2\gamma jt/n+C_2' t(j/n)^2}
+ \le \frac{[C_\kappa' e^{-2\gamma c}(1+j^2/n)]^j}{j!} .
+\]
+Since \(1+j^2/n\le 2j\), the resulting bound
+is at most \((2e C_\kappa'e^{-2\gamma c})^j\).
+Larger deficits require \(k\ge\kappa n/\log n\), hence
+\(\log k\ge\log n-O(\log\log n)\).
+Their contribution is bounded by (3), since \(A_X\) is a contraction
+and \(j_\nu=j\) in this range of row lengths. Its logarithm is at most
+\((b_{\mathrm{cmp}}-\kappa/\gamma+o(1))n\).
+Choose \(\kappa>\gamma b_{\mathrm{cmp}}\).
+For \(k>n/4\), projection from the full deck bounds the distance at
+this time by the full-deck distance at offset
+\(c-(\log4)/(2\gamma)\), by monotonicity. This proves the uniform upper
+bound on letting \(c\) be sufficiently large.
+
+For the lower bound choose \(X\) with the \(k\) largest values of
+\(|f|\) from Section 4 and put
+\(F_X(\pi)=\sum_{i\in X}\overline{f(i)} f(\pi(i))\).
+From the chosen start its mean \(m\) has modulus at least
+\(c_0 k|\lambda_n|^t\), since the mean of the largest \(k\) squared
+values is at least the overall mean. Its stationary mean is zero.
+Both variances are \(O(k)\). Indeed, conditional
+on the deck at time \(s\), a swap changes the score relative to
+rotation by a bounded amount and only if a tracked card is at zero
+or is selected by the partner. The expected conditional variance is
+at most \(C(\Pr(0\text{ occupied by a tracked card at }s)+k/n)\).
+By Lemma \ref{lem:kernel} the probabilities sum to at most \(2k\)
+for \(s<n\) and are at most \(2k/n\) thereafter.
+The squared innovation weights \(|\lambda_n|^{2(t-1-s)}\)
+are at most one and sum to \(O(n)\). In stationarity the active
+probability is \(k/n\), so the same bound follows from total variance
+and \(1-|\lambda_n|^2\asymp1/n\).
+
+For the score \(F_X\), apply Cauchy--Schwarz to the difference of
+expectations of \(F_X-m/2\) under \(p_{X,t}\) and \(U_{n,k}\).
+Bounding the absolute difference of the laws by their sum in the
+second moment gives
+\[
+ |m|^2\le 2d_{n,k}(t)\bigl(C k+|m|^2/2\bigr),\qquad
+ d_{n,k}(t)\ge\frac{k|\lambda_n|^{2t}}{C'+k|\lambda_n|^{2t}} .
+\]
+At the indicated times, for any fixed real \(c\) giving nonnegative
+times, \(k|\lambda_n|^{2t}=e^{-2\gamma c+o(1)}\) uniformly in \(k\).
+Taking a sufficiently negative offset gives the lower mixing bound,
+which is automatic when the comparison time is negative.
+Choose a common upper offset at level \(\epsilon_2=1/2\). One
+additional sweep later the last display is still bounded away from
+zero uniformly in \(k\). Taking \(\epsilon_1\) smaller than that bound
+and \(1/2\) gives the claimed separation. For \(k\to\infty\),
+\(n=o(n\log k)\), proving cutoff. On any subsequence with bounded
+\(k\), both mixing times are \(O(n)\) and their difference is at
+least \(n\), precluding cutoff.
+\end{proof}
+
+\section{A uniform bound after the first sweep}\label{sec:entropy}
+
+We give a second way to sum the Fourier layers. It uses the connected
+counts of Section 5 and the one-step contraction of Section 7, but
+requires neither the full-deck moment bound (3) nor the row bound (7).
+The estimate applies to all times from the first sweep onwards.
+
+\subsection{Partial exchanges}
+
+Write \((k)_h=k!/(k-h)!\) for \(0\le h\le k\). Start with label \(i\)
+at index \(i\) on \(k\) indices. Visit the members of a set \(A\) of
+\(h\) indices once, in a fixed order. At each visit exchange the label
+there with that of any other index, with weight one, or leave it in
+place with weight \(\ell\in[0,2]\). For \(B\subseteq A\) of size \(b\),
+let \(M_{A,B}(\phi)\) be the sum of products of weights for words
+giving the final labels \(\phi\) on \(B\), where \(\phi\) is an injection
+into the \(k\) labels.
+
+\begin{lemma}\label{lem:partial-exchanges}
+For every such order and subset,
+\[
+ \sum_\phi M_{A,B}(\phi)^2
+ \le 512^h (k)_h(k-b)_{h-b}\le 512^h k^{2h-b}.
+ \tag{19}
+\]
 \end{lemma}
 
 \begin{proof}
-(i) If the other coordinates are distinct, the sum of $F$ over the $i$-th coordinate is the harmonic sum; otherwise all terms vanish. Hence $F\in V^{\otimes m}$. From a row $x\in I_m$ the operator $Q_\ell$ reaches only tuples in $I_m$, with the coefficients of Lemma~\ref{lem:star} divided by $\beta$. Indeed, if $\ell\notin x$ then $T^{\otimes m}$ keeps $x$ and $U_iT_{-i}$ gives $x^{i\to\ell}$, while the $D$-terms vanish. If $x_i=\ell$ then $T^{\otimes m}$ and all $U$-terms vanish (their row at $\ell$ is zero), and $D_iT_{-i}$ keeps $x$ before the slot permutation. Hence for any $G$ which agrees on $I_m$ with some $g\in H_m$, $(Q_\ell G)(x)=\beta^{-1}(P^{(e)}_\ell g)(x)$ on $I_m$. Since $P^{(e)}_\ell$ preserves $H_m$ (Lemma~\ref{lem:harmonic}), induction on $H$ proves (i).
+Pad the partner map by loops of weight one outside \(A\). A component
+containing an outside index is a tree with that index as root. Thus
+each cycle of the final label assignment \(\tau\) contains at most one
+outside index. Indeed \(\tau\) is the inverse of the permutation moving
+the labels, with the same cycle supports. The restriction \(\tau|_A\)
+determines \(\tau\). Each directed path of this partial injection
+ending outside \(A\) must close back to its own start, and isolated
+outside indices are fixed.
 
-(ii) Substitute $T=R-rU$ in every coordinate and expand. In $T^{\otimes m}+r\sum_iU_iT_{-i}$, the coefficient of $U_SR_{-S}$ with $|S|=d$ is $(-r)^d+d\,r(-r)^{d-1}=(-1)^{d-1}(d-1)r^d$, which is $1$ for $d=0$ and $0$ for $d=1$. In the third sum, $D_iT_{-i}=\sum_{S\not\ni i}(-r)^{|S|}D_iU_SR_{-(S\cup\{i\})}$.
+Let \(q\) count cycles wholly in \(A\). Only these cycles may be paired
+in forming components, so at most \(I_q\) partitions are possible.
+For a fixed partition, the tree bound
+\(A_m=\binom{2m-2}{m-1}\le4^{m-1}\) of Section 5 costs at most a
+factor four per active index on a component meeting the outside.
+On components entirely in \(A\), both \(A_m\) and
+\(B_m=(m-1)\mathrm{Cat}_m/2\) are at most \(4^m\).
+The loop weights cost at most \(2^h\). Thus the weighted multiplicity
+of \(\tau\) is at most \(8^h I_q\). The recurrence
+\(I_q=I_{q-1}+(q-1)I_{q-2}\) for \(q\ge2\), with \(I_0=I_1=1\),
+gives \(I_q\le2^q\sqrt{q!}\) by induction, since
+\(1/(2\sqrt q)+\sqrt{(q-1)/q}/4\le1\).
 
-(iii) Since $S_\varpi S_\tau=S_{\varpi\tau}$ and $S_\varpi(Y_1\otimes\cdots\otimes Y_m)=(Y_{\varpi^{-1}(1)}\otimes\cdots\otimes Y_{\varpi^{-1}(m)})S_\varpi$, conjugation by $S_\varpi$ moves the matrix in coordinate $k$ to coordinate $\varpi(k)$ and maps $S_\tau$ to $S_{\varpi\tau\varpi^{-1}}$. In particular it maps $D_iT_{-i}$ to $D_{\varpi(i)}T_{-\varpi(i)}$ and $\Pi_i$ onto $\Pi_{\varpi(i)}$ with the same coefficients, so each of the three sums defining $Q_\ell$ is invariant.
+Over all injections of \(A\) into the indices, the sum of \(q!\) is
+at most \(2^h(k)_h\). To count ordered lists of the internal cycles,
+suppose they occupy \(s>0\) indices. Choose these indices, list them
+with cuts between successive cycles, and assign the remaining images
+injectively outside the list. This gives at most
+\[
+ \binom hs s!\,2^{s-1}(k-s)_{h-s}
+ \le 2^{s-1}(k)_h
+\]
+possibilities. The case \(s=0\) costs at most \((k)_h\).
+Summing the squared multiplicity bounds gives (19) when \(B=A\),
+since \(q\le h\). For a fixed assignment on \(B\), there are at most
+\((k-b)_{h-b}\) extensions to \(A\). Cauchy--Schwarz on each fiber
+gives (19), including \(h=0\).
 \end{proof}
 
-By (ii) every $Q_\ell$ is a sum of \emph{terms}: the \emph{ordinary} term $R^{\otimes m}$; for each $S$ with $|S|\ge2$ a \emph{reset} term with weight $(|S|-1)r^{|S|}$; and for each $i$, $S\not\ni i$ and $\varpi\in\Pi_i$ a \emph{retained} term with weight $r^{1+|S|}|c_\varpi|$. Each term is $\pm$ its weight times a tensor product of one-coordinate matrices from $\{R,U,D\}$, followed by a slot permutation (the identity for ordinary and reset terms). The \emph{specified} coordinates of a term are $S$ (reset) or $S\cup\{i\}$ (retained). By (iii), the slot permutations can be moved to the right end. For a \emph{word} $w$ (a choice of one term at each step) let $Y^w_{k,s}\in\{R_{\ell_s},U_{\ell_s},D_{\ell_s}\}$ be its matrix in coordinate $k$ at step $s$. Then
-\begin{equation}\label{eq:words}
- Q_{\ell_1}\cdots Q_{\ell_H}=\sum_w\pm\,\mathrm{wt}(w)\Big(\bigotimes_{k=1}^mY^w_{k,1}\cdots Y^w_{k,H}\Big)S_{\varpi(w)},
-\end{equation}
-where $\mathrm{wt}(w)$ is the product of the weights and $\varpi(w)$ is the product of the slot permutations. Indeed, if $Q_{\ell_1}=\sum_cX_cS_{\varpi_c}$, then $Q_{\ell_1}Q_{\ell_2}\cdots Q_{\ell_H}=\sum_cX_cQ_{\ell_2}\cdots Q_{\ell_H}S_{\varpi_c}$ by (iii), and we induct.
+The condition \(B\subseteq A\) is necessary for a bound of this
+order. With one genuine exchange at index 1, observing index 2 gives
+squared sum \(1+(k-2)^2\), which is not \(O(k)\).
+Distinct centers are also needed for the reconstruction. On three
+indices, three visits to index 1 with partners \(2,3,2\) exchange 2
+and 3 while fixing 1, and three loops give the identity.
 
-\begin{lemma}[One coordinate]\label{lem:onecoord}
-Let $n\ge n_0$, let $\ell_1,\dots,\ell_H$ be $H\ge4n$ consecutive sites $\ell_s=(s_0+s)\bmod n$, and put $r_0=1/(n-1)$. Then
+\subsection{A bound in every degree}
+
+\begin{lemma}\label{lem:uniform-sweep}
+For \(\ell\in\{0,2\}\), \(1\le k\le n-\ell\), any order visiting the
+sites once, and every initial ordered tuple \(x\), the product of the
+entrywise absolute matrices from Section 6 satisfies
 \[
- \|R_{\ell_1}\cdots R_{\ell_H}P_V\|_{\infty}\le C_0\Big(\frac{\kappa_n}{q}\Big)^H+2H|r-r_0|(1+\max(r,r_0))^H,
+ \left\|\left(\prod_s |C_s|\right)(x,\cdot)\right\|_2^2
+ \le n^{-k}\exp(1071 k^2/n).
+ \tag{20}
 \]
-where $\|\cdot\|_\infty$ is the operator norm on $\ell^\infty(\Z_n)$, that is, the largest absolute row sum.
+The same bound holds for the signed product.
 \end{lemma}
 
 \begin{proof}
-With $r=r_0$ we have $M_\ell=qR_\ell+E_\ell$ with $E_\ell(p,p')=\mathbf1_{p=\ell}/n$, and $E_\ell g=0$ for $g\in V$; also $M_\ell V\subseteq V$ since $M_\ell$ is doubly stochastic. Hence $R_{\ell_1}\cdots R_{\ell_H}P_V=q^{-H}M_{\ell_1}\cdots M_{\ell_H}P_V=q^{-H}(M^{(H)}-J)$, whose norm is at most $q^{-H}\max|nM^{(H)}-1|\le C_0(\kappa_n/q)^H$ by Proposition~\ref{prop:onecard}. For general $r$, telescope the difference of the two products. Use $\|R_\ell\|_\infty\le1+r$, $\|R_\ell(r)-R_\ell(r_0)\|_\infty=|r-r_0|$ and $\|P_V\|_\infty\le2$.
+Use indices moving with replacements and exchanging only their labels,
+as in Section 6. Write \(X_0=\{x_1,\ldots,x_k\}\). Let \(A\) consist
+of indices whose initial sites are occupied when scanned, and let
+\(B\) consist of indices never replaced. Then \(B\subseteq A\).
+At the scan of \(x_i\) for \(i\in A\), index \(i\) is still there.
+Afterwards, if it leaves, no replacement can return to that site.
+Thus, for a terminal tuple \(y\) with site set \(Y_0\),
+\[
+ B=\{i\in A:x_i\in Y_0\}.
+\]
+An index outside \(A\) can leave before its scan and have its site
+refilled. In particular \(X_0\cap Y_0\) need not specify \(B\).
+
+Write \(v_{A,B}(y)\) for the contribution of these paths to the
+absolute row and put \(h=|A|, b=|B|\). For a compatible endpoint,
+the label at \(x_i\) for each \(i\in B\) prescribes \(\phi(i)\).
+Fixing all exchange partners determines the final label at every
+index. Each of the \(h\) active scans costs its recorded weight divided
+by \(n\). The other \(k-b\) terminal sites must be entered at their
+own scans, each by the uniquely prescribed index, at cost \(1/n\).
+These two sets of scans are disjoint. Every remaining allowed step
+has total weight at most one for each prefix. Summing first over
+replacements and then over exchange words therefore gives
+\[
+ v_{A,B}(y)\le n^{-h-k+b}M_{A,B}(\phi).
+\]
+
+Let \(r(y)=|X_0\cap Y_0|\), \(u=k/n\), and
+\(\|v\|_w^2=\sum_y2^{r(y)}|v(y)|^2\).
+For each \(\phi\), the sum of the weights \(2^{r(y)}\) over compatible
+endpoints is at most \(2^b(n+k)^{k-b}\). Give the prescribed
+sites weight two and independently allow each remaining label any
+site, of weight two on \(X_0\) and one elsewhere. Dropping distinctness
+only increases this product sum. Hence (19) yields
+\begin{align*}
+ \|v_{A,B}\|_w^2
+ &\le n^{-2h-2k+2b}2^b(n+k)^{k-b}512^h k^{2h-b} \\
+ &=n^{-k}(1024u)^b(1+u)^{k-b}(512u^2)^{h-b}.
+\end{align*}
+For each \(y\), at most \(2^{r(y)}\) choices of \(B\) are possible.
+Cauchy--Schwarz over \(B\) at this endpoint and then the triangle
+inequality in the weighted norm give
+\begin{align*}
+ \left\|\sum_{B}\sum_{A\supseteq B}v_{A,B}\right\|_2^2
+ &\le \sum_B\left(\sum_{A\supseteq B}\|v_{A,B}\|_w\right)^2 \\
+ &\le n^{-k}\big[(1+u)(1+23u)^2+1024u\big]^k .
+\end{align*}
+Indeed the inner binomial sum supplies \((1+\sqrt{512}u)^{k-b}\)
+before squaring. The bracket is at most
+\((1+u)(1+23u)^2(1+1024u)\le e^{1071u}\). Entrywise domination
+gives the signed assertion. No division by \(n-k-\ell\) is used.
 \end{proof}
 
-\begin{lemma}[Positions within a sweep]\label{lem:sweepstart}
-Let $\ell_1,\dots,\ell_n$ be distinct sites. Let $y^0,y^1,\dots,y^n\in\Z_n^m$ satisfy $y^s_k\in\{y^{s-1}_k,\ell_s\}$ for all $s,k$. Then for every $s$,
+For example, with \(n=4,k=1,\ell=2\), start at site 1 and scan
+\(0,1,2,3\). One path stays at 1 throughout. Another moves to 0 and
+back to 1, then stays there. Both have positive absolute weight.
+The contributions for the two choices of \(B\) thus overlap.
+
+\subsection{Relative entropy and the second moment}
+
+For probability laws \(p,U_*\) on the same finite set, with \(U_*\)
+strictly positive, the relative entropy is
 \[
- \#\{k:y^{s-1}_k=\ell_s\}\le h_{\ell_s}(y^0),\qquad h_z(y):=\#\{k:y_k=z\}.
+ D(p\Vert U_*)=\sum_{z:p(z)>0}p(z)\log\frac{p(z)}{U_*(z)}.
 \]
-\end{lemma}
+Write \(L=|\lambda_n|\) for the leading nonconstant one-card modulus,
+and define
+\[
+ H_{n,k}(t)=kL^{2t}+{\bf1}_{k\ge n-1}(1-2/n)^{2t}.
+\]
+
+\begin{theorem}\label{th:entropy}
+For all sufficiently large \(n\), uniformly in \(1\le k\le n\)
+and integers \(t\ge n\), there are absolute constants \(c_*,C_*>0\)
+such that
+\begin{align*}
+ c_* H_{n,k}(t)
+ &\le \max_{|X|=k}D(p_{X,t}\Vert U_{n,k}) \\
+ &\le \max_{|X|=k}\log\big(1+\chi^2(p_{X,t},U_{n,k})\big)
+ \le C_* H_{n,k}(t).
+ \tag{21}
+\end{align*}
+\end{theorem}
+
+In words, from the first sweep on, the worst-case relative entropy of
+\(k\) tracked cards and the logarithm of their second moment are both
+of the order of \(H_{n,k}(t)\).
 
 \begin{proof}
-By induction $y^{s-1}_k\in\{y^0_k,\ell_1,\dots,\ell_{s-1}\}$, and $\ell_s$ differs from $\ell_1,\dots,\ell_{s-1}$. So $y^{s-1}_k=\ell_s$ forces $y^0_k=\ell_s$.
+For a fixed \(X\), let \(V_j(t)\) be the sum in (16) over shapes
+with \(j_\nu=n-\max(\nu_1,\nu'_1)=j\). At \(j=0\) only sign can
+contribute. Its average over \(H_X\) vanishes if at least two
+sites are untracked, by pairing with a transposition. Otherwise
+\(H_X\) is trivial, and the contribution is \((1-2/n)^{2t}\).
+
+\paragraph{Bounds on a layer.}
+We first show
+\[
+ V_j(n)\le (Ck)^j/j!\qquad (j\ge1).
+ \tag{22}
+\]
+For the full deck, each of the row and column contributions is
+bounded by \(\binom nj\) times the squared Hilbert--Schmidt norm of
+the appropriate unnormalized sweep on \(W_j\), by (6) and the sign
+twist. This argument works for every occurring \(j\). Indeed the
+branching paths to a shape with first row \(n-j\) add all \(j\)
+boxes below that row, with no restriction on \(j\) beyond the shape
+condition. For the column case transpose the shape. A largest row
+or column has length at least \(\sqrt n\), so \(j+2\le n\) for
+\(n\ge4\). The unnormalized action on \(W_j\) follows directly by
+summing the centered slices as in (4)--(5), even if its normalizing
+scalar vanishes. Thus summing (20) over at most \(n^j\) rows costs
+at most \(\exp(1071j^2/n)\le e^{1071j}\). This proves (22) for
+\(k=n\), and also for \(k>n/4\) by contraction of \(A_X\) and
+\(n<4k\), increasing the constant.
+
+For \(k\le n/4\) only row shapes of deficit \(j\le k\) occur.
+Apply (17) to \(A_X C_*\) on an orthonormal basis of \(W_j\) in
+degree \(j\), with \(\ell=0\). Since \(D_X A_X=D_X\), only the at
+most \(k^j\) starts in \(X^j\) enter the restricted norm. By (20),
+\[
+ V_j(n)\le \binom nj 2^j k^j n^{-j} e^{1071j^2/n},
+\]
+which gives (22).
+
+Put \(s=t/n\ge1\). The content bound of Section 5 and (22) imply
+\[
+ V_j(t)\le \frac{(Ck)^j}{j!}\exp(-2js) .
+ \tag{23}
+\]
+Here and below \(A_X\) stays on the left of the first \(n\) factors
+in (16). The other factors act on the right, and absorbing \(e^{2j}\)
+changes only \(C\). For \(1\le j\le n/4\) the contraction of Section 7
+gives the alternative
+\[
+ V_j(t)\le \frac{(Ck)^j}{j!} L^{2jt}\exp(Ctj^2/n^2).
+ \tag{24}
+\]
+Indeed \(a_{j,\ell}\le(1-1/n)^j\), so the sharp norm of the
+unnormalized step is at most \(L^j\exp(Cj^2/n^2)\). Converting
+the norm of the whole remaining power costs a factor \(C^j\), and
+\(L^{-2jn}\le C^j\) by Lemma \ref{lem:spectrum}. Each block occurs
+isometrically in the counting norm on the corresponding tuple space,
+so this bounds its remaining power before multiplying (22).
+
+\paragraph{Summing uniformly in time.}
+Put \(z=kL^{2t}\). For large \(n\) we have
+\(e^{-(\gamma+1)/n}\le L\le e^{-\gamma/(2n)}\).
+For bounded \(1\le s\le s_0\), (22) and contraction give
+\(\sum_{j\ge1} V_j(t)\le e^{Cz}-1\), since
+\(L^{2t}\ge e^{-2(\gamma+1)s_0}\).
+For \(s\ge s_0\), sum (24) over \(j\le n/(4s)\).
+Here \(tj^2/n^2\le j/4\), so these terms also sum to at most
+\(e^{Cz}-1\).
+
+For \(j>n/(4s)\), (23) and \(j!\ge(j/e)^j\) give
+\[
+ V_j(t)\le (4Ce s e^{-2s})^j\le e^{-js}
+\]
+for an absolute choice of \(s_0\). Fix an integer
+\(J_*>2(\gamma+1)\). The sum over these \(j\) with \(j\ge J_*\)
+is \(O(e^{-J_*s})=O(L^{2t})\). The remaining indices
+\(n/(4s)<j<J_*\) require \(s>n/(4J_*)\), whence
+\(kL^t\le n e^{-\gamma n/(8J_*)}\le1\) for large \(n\).
+For each \(2\le j<J_*\) the sharp step bound
+\(L^j e^{Cj^2/n^2}\) is at most \(L^{(j+1)/2}\), because
+\(-\log L\ge\gamma/(2n)\). In degree one the row step has sharp
+norm exactly \(L\), and the column step has norm at most
+\(L(1-2/(n-1))e^{C/n^2}\le L\). Using these rates for the remaining
+power in (22) gives
+\[
+ V_j(t)\le C_{J_*} k^j L^{(j+1)t}
+       = C_{J_*}z(kL^t)^{j-1}\le C_{J_*}z .
+\]
+There are fewer than \(J_*\) such terms. Increasing the constant,
+the full positive-deficit sum is at most \(e^{Cz}-1\).
+Adding the sign contribution and using
+\(\log(e^a+b)\le a+b\) for \(a,b\ge0\) gives the upper bound
+in (21). Jensen's inequality under \(p_{X,t}\) gives the middle
+inequality.
+
+\paragraph{Lower bound.}
+For any real score \(G\) and real \(r\), Jensen's inequality applied
+to \(e^{rG}U_*/p\) on the support of \(p\) gives
+\[
+ D(p\Vert U_*)\ge r\E_p G-\log\E_{U_*}e^{rG}.
+\]
+Choose \(X\) as for the lower bound in Section 8 and let \(G\) be the
+real part of \(F_X\) after a phase rotation making its mean positive.
+Its mean under \(p_{X,t}\) is at least \(c_0 kL^t\), and the uniform
+mean is zero. Each summand is bounded in absolute value by an
+absolute constant \(M\). Under the uniform law expose the \(k\)
+positions successively. Given the past, swapping two possible next
+sites pairs their completions bijectively and changes at most two
+summands. Thus each increment of the conditional-mean martingale
+has conditional range of length at most \(4M\). Its conditional
+logarithmic moment generating function vanishes with its derivative
+at zero, and its second derivative is the tilted variance, at most
+\(4M^2\) by comparison with the midpoint of that range. Integrating
+and conditioning successively gives
+\(\log\E_{U_{n,k}}e^{rG}\le 2M^2kr^2\).
+Optimizing in \(r\) gives a lower bound \(c kL^{2t}\).
+For \(k\ge n-1\) the positions determine the entire permutation.
+Its sign has absolute mean \((1-2/n)^t\) under the walk, while under
+uniform its logarithmic moment generating function is
+\(\log\cosh r\le r^2/2\). The same inequality yields the lower
+bound \((1-2/n)^{2t}/2\). The maximum of the two lower bounds
+controls their sum up to a factor two.
 \end{proof}
 
-\begin{lemma}[Word bound]\label{lem:wordbound}
-Let $n\ge n_0$, let $\ell_1,\dots,\ell_H$ be $H=Ln$ consecutive sites with an integer $L\ge4$, and let $K=P^{(e)}_{\ell_1}\cdots P^{(e)}_{\ell_H}$. Let $u>0$ satisfy $u\ge\|R_{\ell_1}\cdots R_{\ell_H}P_V\|_\infty$, and put $\vartheta=\max(1,e^{2L}/u)$,
-\[
- \mathcal E=\tfrac12(m\vartheta r)^2e^{m\vartheta r},\qquad\mathcal F=(m+1)\,\vartheta r\,e^{m\vartheta r}.
-\]
-Then $\|Kf\|_\infty\le\beta^Hu^m\exp\big(L(n\mathcal E+m\mathcal F)\big)\|f\|_\infty$ for every $f\in H_m$, with sup norms over $I_m$.
-\end{lemma}
+Both the initial set and the first sweep matter in (21). One card
+started at zero is uniform from the first step. A card started at
+\(n-1\) has probability \(a^{n-1}\) of being at zero at time \(n-1\),
+by Lemma \ref{lem:kernel}. Its squared density moment is then at
+least \(n a^{2(n-1)}\), which diverges while \(H_{n,1}(n-1)\le1\).
 
-\begin{proof}
-Fix $x\in I_m$. By Lemma~\ref{lem:expansion}(i) and~\eqref{eq:words},
-\[
- \beta^{-H}|(Kf)(x)|\le\sum_w\mathrm{wt}(w)\Big|\Big(\bigotimes_kY^w_{k,1}\cdots Y^w_{k,H}\Big)G_w(x)\Big|,
-\]
-where $G_w=S_{\varpi(w)}F\in V^{\otimes m}$ and $\|G_w\|_\infty=\|f\|_\infty$.
-Call coordinate $k$ \emph{affected} by $w$ if it is specified at some step, and let $\mathcal A(w)$ be the set of affected coordinates. An unaffected coordinate carries $R$ at every step, and since $G_w\in V^{\otimes m}$ we may insert $P_V$ to the right of its product. For a tensor product $\bigotimes_kO_k$ we have $|(\bigotimes_kO_k)G(x)|\le\prod_k\big(\sum_{z}|O_k(x_k,z)|\big)\|G\|_\infty$. The unaffected coordinates contribute at most $u$ each. The matrices $R,U,D$ have nonnegative entries, and entrywise $R_\ell\le(1+r)\Theta_\ell$, where $\Theta_\ell(p,p')=\frac1{1+r}\mathbf1_{p'=p}+\frac r{1+r}\mathbf1_{p'=\ell}$ is stochastic, and $U_\ell\le\tilde U_\ell$ with $\tilde U_\ell(p,p')=\mathbf1_{p'=\ell}$. Replace $R,U$ by $\Theta,\tilde U$ in the affected coordinates and keep $D$. Since $(1+r)^H\le e^{rH}\le e^{2L}\le \vartheta\,u$ and $\vartheta\ge1$,
-\[
- u^{m-|\mathcal A(w)|}(1+r)^{H|\mathcal A(w)|}\le u^m\vartheta^{|\mathcal A(w)|}\le u^m \vartheta^{N(w)},
-\]
-where $N(w)\ge|\mathcal A(w)|$ is the total number of specified coordinates, counted over all steps. Unaffected coordinates now carry $\Theta$ at every step, and their row sums equal $1$. Summing over words therefore gives
-\[
- \beta^{-H}|(Kf)(x)|\le u^m\big(\mathcal Q_{\ell_1}\cdots\mathcal Q_{\ell_H}\mathbf 1\big)(x)\,\|f\|_\infty,
-\]
-where $\mathcal Q_\ell$ is the nonnegative operator on functions on $\Z_n^m$ obtained from Lemma~\ref{lem:expansion}(ii). In it, $R,U$ are replaced by $\Theta,\tilde U$, each slot permutation is dropped, and each term is multiplied by its weight times $\vartheta^{\#\text{specified}}$. The row of $\mathcal Q_\ell$ at $y$ has total mass at most
-\[
- 1+\sum_{d\ge2}\binom md(d-1)(\vartheta r)^d+\#\{i:y_i=\ell\}\,(m+1)\sum_{S\not\ni i}(\vartheta r)^{1+|S|}\le1+\mathcal E+\#\{i:y_i=\ell\}\,\mathcal F,
-\]
-using $\binom md\le m^d/d!$ and $(d-1)/d!\le\frac12\cdot\frac1{(d-2)!}$ for the reset terms, $\sum_{\varpi\in\Pi_i}|c_\varpi|=m-1+2e\le m+1$, and $(1+\vartheta r)^{m-1}\le e^{m\vartheta r}$. Under every move of $\mathcal Q_\ell$ each coordinate either stays or moves to $\ell$. Split the $H$ steps into $L$ sweeps of $n$ consecutive steps, whose sites are distinct. By Lemma~\ref{lem:sweepstart}, along every path that starts a sweep in state $y^0$ the mass multiplier at the step with site $z$ is at most $1+\mathcal E+h_z(y^0)\mathcal F$. Hence the total mass of one sweep from $y^0$ is at most $\prod_z(1+\mathcal E+h_z(y^0)\mathcal F)\le\exp(n\mathcal E+m\mathcal F)$, because $\sum_zh_z(y^0)=m$. Iterating over the $L$ sweeps proves the lemma.
-\end{proof}
-
-\begin{lemma}[From sup norms to the operator norm]\label{lem:euclid}
-\begin{enumerate}
-\item[(i)] Let $X$ be finite and let $W\subseteq\C^X$ be a subspace invariant under an operator $K$ and its adjoint $K^*$. Then
-\[
- \|K|_W\|_{2\to2}^2\le\|K|_W\|_\infty\,\|K^*|_W\|_\infty,\qquad\text{where }\|K|_W\|_\infty:=\sup_{0\ne g\in W}\frac{\|Kg\|_\infty}{\|g\|_\infty}.
-\]
-\item[(ii)] Let $K=P^{(e)}_{\ell_1}\cdots P^{(e)}_{\ell_H}$ with consecutive sites $\ell_s=(s_0+s)\bmod n$. Let $\Psi$ be the operator $(\Psi g)(x)=g(-x_1,\dots,-x_m)$ on $L^2(I_m)$. Then $K^*=\Psi K'\Psi$, where $K'=P^{(e)}_{\ell'_1}\cdots P^{(e)}_{\ell'_H}$ with the consecutive sites $\ell'_s=(s-s_0-H-1)\bmod n$. The operator $\Psi$ preserves $H_m$ and sup norms.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(i) $K^*K$ restricted to $W$ is positive semidefinite. Let $g\in W$ be an eigenvector for its largest eigenvalue $\sigma^2=\|K|_W\|_{2\to2}^2$. Then $\sigma^2\|g\|_\infty=\|K^*Kg\|_\infty\le\|K^*|_W\|_\infty\|K|_W\|_\infty\|g\|_\infty$, because $Kg\in W$.
-
-(ii) Each $P^{(e)}_\ell$ is self-adjoint, so $K^*=P^{(e)}_{\ell_H}\cdots P^{(e)}_{\ell_1}$. Since $-(\ell\,r)(p)=(-\ell\;\,-r)(-p)$ and transpositions keep their sign, $P^{(e)}_\ell\Psi=\Psi P^{(e)}_{-\ell}$. With $\Psi^2=I$ this gives $K^*=\Psi P^{(e)}_{-\ell_H}\cdots P^{(e)}_{-\ell_1}\Psi$, and $-\ell_H,-\ell_{H-1},\dots,-\ell_1$ are consecutive increasing sites. Finally $\Psi=\pi(g)$ for $g(p)=-p$, so it preserves $H_m$ by Lemma~\ref{lem:harmonic}.
-\end{proof}
-
-\begin{proposition}[Block estimate]\label{prop:block}
-There are absolute constants $n_1$ and $C_2$ such that the following holds for all $n\ge n_1$, $1\le m\le n^{4/5}$, integers $4\le L\le(\log n)/128$, $e\in\{0,1\}$, and every block $K=P^{(e)}_{\ell_1}\cdots P^{(e)}_{\ell_H}$ of $H=Ln$ consecutive sites $\ell_s=(s_0+s)\bmod n$:
-\[
- \|K|_{H_m}\|_{2\to2}\le C_2^m\kappa_n^{mH}.
-\]
-\end{proposition}
-
-\begin{proof}
-We take $n_1\ge\max(n_0,4^5)$, so that $m\le n^{4/5}$ implies $m\le n/4$ and the setting fixed at the start of this section applies. By Lemma~\ref{lem:roots}(iii), $-\log(\kappa_n/q)=(a-1)/n+O(n^{-2})$, so $(\kappa_n/q)^H\ge e^{-aL}$ for large $n$. Since $|r-r_0|=|m+2e-1|/((n-m-2e)(n-1))\le2(m+1)/n^2$ for $n\ge11$ (use $n-m-2e\ge3n/4-2$, so that $(n-m-2e)(n-1)\ge n^2/2$ because $n^2-11n+8\ge0$) and $(1+2/n)^H\le e^{2L}$, the second term in Lemma~\ref{lem:onecoord} is at most $4L(m+1)e^{2L}/n$. With $m\le n^{4/5}$ and $L\le(\log n)/128$ we have $4L(m+1)e^{(a+2)L}\le8n^{4/5+(a+2)/128}\log n\le n$ for large $n$, because $(a+2)/128<0.04$. So the second term is at most $e^{-aL}\le C_0(\kappa_n/q)^H$. Lemma~\ref{lem:wordbound} therefore applies with $u=2C_0(\kappa_n/q)^H$. Then $\vartheta\le e^{(a+2)L}\le n^{0.04}$ and $m\vartheta r\le2m\vartheta/n\le2n^{-0.16}$, so $e^{m\vartheta r}\le2$ for large $n$, $n\mathcal E\le4m^2\vartheta^2/n$ and $m\mathcal F\le8m^2\vartheta/n$. Hence
-\[
- L(n\mathcal E+m\mathcal F)\le m\cdot\frac{12Lm\vartheta^2}{n}\le m\cdot12\,n^{4/5+0.08-1}\log n\le m\log2
-\]
-for large $n$. Since $\beta\le1-m/n\le q^m$, Lemma~\ref{lem:wordbound} gives $\|Kf\|_\infty\le q^{mH}(2C_0)^m(\kappa_n/q)^{mH}2^m\|f\|_\infty=(4C_0)^m\kappa_n^{mH}\|f\|_\infty$ for $f\in H_m$. By Lemma~\ref{lem:euclid}(ii) the same bound holds for $K^*$, because $K'$ is again a block of $H$ consecutive sites. Lemma~\ref{lem:euclid}(i) with $W=H_m$, which is invariant under $K$ and $K^*$, gives the claim with $C_2=4C_0$.
-\end{proof}
-
-\begin{remark}\label{rem:expansioncheck}
-Parts (c)--(e) of \texttt{code/identities.py} verify the algebra of this section exactly on small decks. Part (c) checks the expansion of Lemma~\ref{lem:expansion}(ii) as an operator identity on $(\C^n)^{\otimes m}$ for $(n,m)\in\{(6,2),(6,3),(7,3)\}$ and both signs, together with the commutation (iii); the largest discrepancy is $1.4\times10^{-17}$. Part (d) checks the block identity (i) over $H=2n$ steps for $(n,m)\in\{(6,2),(7,3)\}$, with relative error at most $8\times10^{-12}$. Part (e) checks the reflection identity of Lemma~\ref{lem:euclid}(ii), with error at most $1.4\times10^{-17}$. These are consistency checks of identities proved above, not evidence for the asymptotic estimates. Parts (f) and (g) print further quantities for small decks. Part (f) gives the ratio $\|K|_{H_m}\|_{2\to2}/\kappa_n^{mH}$ for blocks of $H=4n$ steps and $(n,m)\in\{(8,2),(9,2),(10,2),(8,3),(9,3)\}$, both signs; these decks lie far outside the range of Proposition~\ref{prop:block}, and $(8,3)$, $(9,3)$ even violate $m\le n/4$, so the values (up to $2.8\times10^6$) do not test its constants. Part (g) gives the squared Hilbert--Schmidt norm of the product over one sweep of the entrywise absolute values $|G^{(e)}_\ell|$ of the kernels of Lemma~\ref{lem:star} (see the proof of Proposition~\ref{prop:sweep}), for $n\in\{8,10\}$, $m\le3$ and both signs; all values are below $0.18$.
-\end{remark}
-
-\section{One sweep}\label{sec:sweep}
-
-\begin{lemma}[Goldstein--Moews]\label{lem:GM}
-There is an absolute $C_5$ such that for every $N\ge1$ and every order $\alpha_1,\dots,\alpha_N$ of the positions of a deck of $N$ cards, the law $\mu$ of the product of the transpositions $(\alpha_k\,J_k)$, $k=1,\dots,N$, with $J_k$ independent and uniform, satisfies $N!\sum_\pi\mu(\pi)^2\le C_5^N$.
-\end{lemma}
-
-\begin{proof}
-Relabelling positions conjugates $\mu$ and does not change $\sum_\pi\mu(\pi)^2$, and neither does replacing the product by its inverse. So we may take the order $1,\dots,N$, which is the exchange shuffle of Goldstein and Moews. Let $\mathcal N(\pi)$ be the number of the $N^N$ partner words that give $\pi$, and let $Q_q$ be the number of involutions of $q$ points. By~\cite[Section~3, (4), from Lemmas~2 and~5]{GM03}, $\mathcal N(\pi)\le4^{N-q}Q_q$ when $\pi$ has $q$ cycles. The proof of~\cite[Lemma~3]{GM03} gives $Q_j/Q_{j-1}<\sqrt j+1$ for $j\ge2$. Hence $Q_q\le\prod_{j\le q}(\sqrt j+1)\le\sqrt{q!}\,e^{2\sqrt q}$. Writing $C(\pi)$ for the number of cycles and $U_N$ for the uniform law on $S_N$,
-\[
- N!\sum_\pi\mu(\pi)^2=\frac{(N!)^2}{N^{2N}}\E_{U_N}\big[\mathcal N(\pi)^2\big]\le\frac{(N!)^2}{N^{2N}}16^Ne^{4\sqrt N}\,\E_{U_N}\big[C!\,16^{-C}\big].
-\]
-By the exponential formula, $\sum_{N\ge0}z^N\E_{U_N}[g(C)]=\sum_{q\ge0}g(q)L(z)^q/q!$ with $L(z)=\log\frac1{1-z}$. For $g(q)=q!16^{-q}$ this is $1/(1-L(z)/16)$, which has nonnegative coefficients and is at most $2$ at $z=1/2$. Hence $\E_{U_N}[C!16^{-C}]\le2^{N+1}$. With $N!\le e\sqrt N(N/e)^N$ the right side is at most $2e^2Ne^{4\sqrt N}(32/e^2)^N\le C_5^N$.
-\end{proof}
-
-\begin{remark}\label{rem:GMcheck}
-The script \texttt{code/collision.py} (output in \texttt{data/collision.txt}) enumerates all $N^N$ partner words for $N=2,\dots,8$. It confirms $\mathcal N(\pi)\le4^{N-q}Q_q$ at every permutation, with equality at the identity, where $\mathcal N(\mathrm{id})=Q_N$. It also gives $N!\sum_\pi\mu(\pi)^2=1.0000000000$, $1.0123456790$, $1.0297851562$, $1.0496532480$, $1.0708836623$, $1.0929881285$ and $1.1157219749$.
-\end{remark}
-
-\begin{lemma}[Partial scans]\label{lem:partial}
-Consider a deck of $m$ cards in $m$ slots. Let $\alpha_1,\dots,\alpha_h$ be distinct slots, visited in this order; at the visit of $\alpha_k$ the card in $\alpha_k$ is exchanged with the card in a uniform slot $J_k\in[m]$ (possibly $a_k$ itself). Let $B\subseteq\{\alpha_1,\dots,\alpha_h\}$ with $|B|=b$, and let $p(v)$ be the probability that the cards in the slots of $B$ at the end are given by the injection $v:B\to[m]$. Then $\sum_vp(v)^2\le C_4^m\,m^{-b}$ with an absolute $C_4$.
-\end{lemma}
-
-\begin{proof}
-Continue the scan by visiting the remaining $m-h$ slots, all outside $B$, in some order with uniform partners. This gives a complete sweep with law $\mu$ as in Lemma~\ref{lem:GM}. On the event $E$ that all the new partners lie outside $B$, the cards in $B$ do not move during the continuation. The event $E$ has probability $(1-b/m)^{m-h}\ge(1-b/m)^{m-b}\ge e^{-m/e}$ (because $\xi\log\xi\ge-1/e$; if $b=m$ then $h=m$ and the probability is $1$) and is independent of the first $h$ steps. Hence $p(v)\le e^{m/e}\,p_{\mathrm{full}}(v)$, where $p_{\mathrm{full}}(v)=\sum_{\pi|_B=v}\mu(\pi)$ is a sum over $(m-b)!$ permutations. By Cauchy--Schwarz and Lemma~\ref{lem:GM},
-\[
- \sum_vp_{\mathrm{full}}(v)^2\le(m-b)!\sum_\pi\mu(\pi)^2\le\frac{(m-b)!}{m!}C_5^m\le e^mm^{-b}C_5^m,
-\]
-since $m!/(m-b)!\ge m!/(m-b)^{m-b}\ge m^be^{-m}$. So $C_4=e^{2/e+1}C_5$ works.
-\end{proof}
-
-\begin{proposition}[One sweep]\label{prop:sweep}
-There is an absolute $C_3$ such that for $n\ge4$, $1\le m\le n/2$, $e\in\{0,1\}$ and every $s_0$,
-\[
- \big\|\Pi_mP^{(e)}_{\ell_{s_0}}P^{(e)}_{\ell_{s_0+1}}\cdots P^{(e)}_{\ell_{s_0+n-1}}\Pi_m\big\|_{\HS}^2\le C_3^m .
-\]
-\end{proposition}
-
-\begin{proof}
-By Lemma~\ref{lem:star}, on $H_m$ the operator $P^{(e)}_\ell$ coincides with the kernel $G^{(e)}_\ell$ on $I_m$ given by the coefficients of that lemma. Since each $P^{(e)}_\ell$ preserves $H_m$, the sweep operator $P$ satisfies $P\Pi_m=G\Pi_m$ with $G=G^{(e)}_{\ell_{s_0}}\cdots G^{(e)}_{\ell_{s_0+n-1}}$. Hence $\|\Pi_mP\Pi_m\|_{\HS}\le\|G\|_{\HS}$. Entrywise $|G^{(e)}_\ell|\le G^*_\ell$, where $G^*_\ell$ is the nonnegative kernel defined as follows. If $\ell$ is unoccupied, it holds with weight $1-m/n$ and moves card $i$ to $\ell$ with weight $1/n$. If $\ell=x_i$, it exchanges the positions of cards $i$ and $j\ne i$ with weight $1/n$ each, and holds with weight $2/n$. So $\|G\|_{\HS}\le\|G^*\|_{\HS}$, where $G^*$ is the product of the $G^*_\ell$ over the sweep. A path of $G^*$ is a sequence of choices at the $n$ steps, and $G^*(x,y)$ sums the products of weights of the paths from $x$ to $y$.
-
-We use the slots of a path: slot $k$ starts at $x_k$, an external move of the card in slot $k$ moves slot $k$ to the active site, and an internal step (at an occupied active site) leaves the slots in place and exchanges two cards between slots (or none). Each site is active exactly once. So a site $z$ is occupied at its activation iff $z=x_k$ and slot $k$ has not moved before. Let $\mathcal A$ be the set of such $k$, $h=|\mathcal A|$, and let $\mathcal B\subseteq\mathcal A$ be the set of slots that never move, $b=|\mathcal B|$. The internal steps take place exactly at the activations of $x_k$, $k\in\mathcal A$, which are determined by $x$ and $\mathcal A$. Every slot $k\notin\mathcal B$ ends at the site $z_k$ of its last move, entered at the activation of $z_k$ by an external move that selects slot $k$. In particular $z_k\notin\{x_j:j\in\mathcal A\}$, and the sites $z_k$ are distinct.
-
-Let $G^*_{\mathcal A,\mathcal B}(x,y)$ be the contribution of the paths with given $(\mathcal A,\mathcal B)$. Such a path is determined at the internal steps by its word $w\in[m]^h$ of partner slots, and $w$ determines the final assignment of cards to slots. To end at $y$, the slots in $\mathcal B$ must hold the cards $v(k)$ with $y_{v(k)}=x_k$, $k\in\mathcal B$. If some $x_k$, $k\in\mathcal B$, is not an entry of $y$, the contribution is zero. Every other slot $k$ must end at the position in $y$ of the card it holds. This prescribes $m-b$ external moves at distinct deterministic times, each of weight $1/n$. The internal steps have weight at most $2/n$. At every other step the total weight of all choices is at most $1$. Summing successively over the steps gives
-\[
- G^*_{\mathcal A,\mathcal B}(x,y)\le2^hn^{-h-(m-b)}\,W(v),
-\]
-where $W(v)$ is the number of words $w$ whose final assignment restricts to $v$ on $\mathcal B$. Here $W(v)=m^hp(v)$ in the notation of Lemma~\ref{lem:partial}, for the partial scan of the slots of $\mathcal A$ in order of activation. Given $v$, at most $n^{m-b}$ targets $y$ are compatible, and there are at most $n^m$ starts $x$. Therefore, by Lemma~\ref{lem:partial},
-\[
- \|G^*_{\mathcal A,\mathcal B}\|_{\HS}^2\le n^m\,4^hn^{-2h-2(m-b)}n^{m-b}\,m^{2h}C_4^mm^{-b}=4^hC_4^m\Big(\frac mn\Big)^{2h-b}\le(4C_4)^m .
-\]
-There are at most $3^m$ pairs $\mathcal B\subseteq\mathcal A\subseteq[m]$, so $\|G^*\|_{\HS}\le3^m(4C_4)^{m/2}$, and $C_3=36C_4$ works.
-\end{proof}
-
-\section{The upper bound}\label{sec:upper}
-
-\begin{proposition}\label{prop:upper}
-There is an absolute $C$ such that for every real $c$ and $t=\lfloor t_n+cn\rfloor$,
-\[
- \chi^2(\mu_t,U)\le\Big(1-\frac2n\Big)^{2t}+2\big(\exp(Ce^{-2ac})-1\big)+o(1)\qquad(n\to\infty).
-\]
-\end{proposition}
-
-\begin{proof}
-By Lemma~\ref{lem:plancherel}, $\chi^2(\mu_t,U)=\sum_{\lambda\ne(n)}d_\lambda\|\hat\mu_t(\lambda)\|_{\HS}^2$. For $\lambda\ne(n)$ put $m_r=n-\lambda_1$ and $m_c=n-\lambda_1'$. The sign representation ($m_c=0$) contributes $|\hat\nu_\ell(1^n)|^{2t}=(1-2/n)^{2t}$. Every other $\lambda$ has $m_r,m_c\ge1$ and falls into one of three classes: $m_r\le\min(m_c,\frac{n-1}2)$ (rows), $m_c<m_r$ and $m_c\le\frac{n-1}2$ (columns), or $\min(m_r,m_c)\ge n/2$.
-
-\emph{Rows and columns.} Fix $1\le m\le(n-1)/2$. The rows with $m_r=m$ contribute at most $E^+_m(\mu_t)$, and the columns with $m_c=m$ at most $E^-_m(\mu_t)$. By Lemma~\ref{lem:levels} and~\eqref{eq:pimu}, both are at most $\binom nm\|\Pi_mXY\Pi_m\|_{\HS}^2$, where $X=P^{(e)}_{\ell_0}\cdots P^{(e)}_{\ell_{n-1}}$ is the first sweep and $Y=P^{(e)}_{\ell_n}\cdots P^{(e)}_{\ell_{t-1}}$, with $e=0$ for rows and $e=1$ for columns (the overall sign $(-1)^t$ is irrelevant). Since $\Pi_m$ commutes with $X,Y$, Proposition~\ref{prop:sweep} gives
-\begin{equation}\label{eq:EXY}
- E^\pm_m(\mu_t)\le\binom nmC_3^m\,\|Y|_{W_m}\|_{\op}^2 .
-\end{equation}
-\emph{Case $m\le n^{4/5}$.} Let $S=\lfloor(t-n)/n\rfloor$ and fix the integer $B=25$. Split the first $Sn$ steps of $Y$ into $B$ blocks of $L_1,\dots,L_B$ complete sweeps with $L_j\in\{\lfloor S/B\rfloor,\lceil S/B\rceil\}$ and $\sum_jL_j=S$. The fewer than $n$ remaining steps are contractions. Since $S/B=(\log n)/(2aB)+O(1)$ and $2aB>154>128$, we have $4\le L_j\le(\log n)/128$ for large $n$. Since $W_m\subseteq H_m$ and both are invariant, Proposition~\ref{prop:block} gives $\|Y|_{W_m}\|_{\op}\le C_2^{Bm}\kappa_n^{mSn}\le C_2^{Bm}\kappa_n^{m(t-2n)}$. With $\binom nm\le n^m/m!$,
-\[
- E^\pm_m(\mu_t)\le\frac1{m!}\big(C_3C_2^{2B}\kappa_n^{-4n}\,n\kappa_n^{2t}\big)^m .
-\]
-By Lemma~\ref{lem:roots}(iii), $\kappa_n^{-4n}\to e^{4a}$ and $\log(n\kappa_n^{2t})=\log n-2at/n+o(1)=-2ac+o(1)$. So for large $n$, $E^\pm_m(\mu_t)\le(C'e^{-2ac})^m/m!$ with $C'=2C_3C_2^{2B}e^{4a}$, and $\sum_{1\le m\le n^{4/5}}(E^+_m+E^-_m)\le2(\exp(C'e^{-2ac})-1)$.
-
-\emph{Case $n^{4/5}<m\le(n-1)/2$.} Every $\lambda$ with $\lambda_1=n-m$ has $\lambda'_1\le m+1\le n-m$, so by Lemma~\ref{lem:content} each unsigned step has norm at most $(n-m)/n$ on $W_m$. The same holds for the twisted step, which acts on the component of $\lambda$ as the unsigned step on $\lambda'$ (Lemma~\ref{lem:levels}), whose norm is at most $\max(\lambda'_1,\lambda_1-2)/n\le(n-m)/n$. Then~\eqref{eq:EXY} and $m!\ge(m/e)^m$ give
-\[
- E^\pm_m(\mu_t)\le\frac{n^m}{m!}C_3^me^{-2m(t-n)/n}\le\Big(\frac{e^3C_3\,ne^{-2t/n}}{m}\Big)^m\le\big(C''e^{-2c}n^{1-1/a-4/5}\big)^m,
-\]
-because $ne^{-2t/n}\le e^{2/n}e^{-2c}n^{1-1/a}$. Since $1-1/a-4/5<-0.12$, the sum over these $m$ tends to $0$.
-
-\emph{Both deficits at least $n/2$.} Here $\lambda_1,\lambda_1'\le n/2$, so each step has norm at most $1/2$ on $\rho_\lambda$ by Lemma~\ref{lem:content}. Write $\mu_t=\mu'*\mu_n$ with $\mu_n$ the law of the first sweep. By Lemma~\ref{lem:plancherel} and Lemma~\ref{lem:GM} (the first sweep is the exchange shuffle with the order $0,1,\dots,n-1$), the total contribution is at most
-\[
- 4^{-(t-n)}\sum_\lambda d_\lambda\|\hat\mu_n(\lambda)\|_{\HS}^2=4^{-(t-n)}\,n!\sum_g\mu_n(g)^2\le4^{-(t-n)}C_5^n\to0,
-\]
-because $t/n\to\infty$. Adding the four contributions proves the proposition with $C=C'$.
-\end{proof}
-
-\begin{remark}
-The estimates of Sections~\ref{sec:onecard}--\ref{sec:sweep} hold for every block of consecutive steps, whatever its starting phase. Hence Proposition~\ref{prop:upper} also holds for the law of the steps $s_0,\dots,s_0+t-1$, uniformly in $s_0$.
-\end{remark}
-
-\section{The lower bound}\label{sec:lower}
-
-\begin{proposition}\label{prop:lower}
-There are absolute constants $n_2$ and $C_8$ such that $d_n(t)\ge\big(1+C_8/(n\kappa_n^{2t})\big)^{-1}$ for all $n\ge n_2$ and $t\ge0$.
-\end{proposition}
-
-\begin{proof}
-Let $n\ge n_0$, let $\gamma=\gamma_n$ be a root from Lemma~\ref{lem:roots}(iii), $\theta=q\gamma$ (so $|\theta|=\kappa_n$), and let $f$ be the eigenfunction of Lemma~\ref{lem:spectral}. Then $\|f\|_\infty\le|A|+1\le2e^x+1$. Uniformly in $1\le j\le n$ we have $\gamma^{j-1}=e^{-\zeta(j-1)/n}+O(1/n)$ and $A=1+\zeta+O(1/n)$, so
-\[
- \|f\|_2^2:=\frac1n\sum_{j\in\Z_n}|f(j)|^2\to\int_0^1\big|(1+\zeta)e^{-\zeta u}-1\big|^2du=\frac{e^{2x}-1}{2x}-1=\frac{|\zeta|^2}{2x}>0,
-\]
-using $(1+\zeta)e^{-\zeta}=1$ and $|1+\zeta|^2=e^{2x}$ (compare~\cite[Lemma~2.4]{MPS04b}). Start from the identity and let $X_t(c)=(t-\sigma_t(c))\bmod n$ be the state of card $c$ after $t$ steps. Following~\cite[(13)]{MPS04b}, consider
-\[
- F_t=\frac1n\sum_{c\in\Z_n}\overline{f(X_0(c))}\,f(X_t(c)).
-\]
-Each card moves in states according to $M$, so $\E[F_{t+1}\mid\sigma_0,\dots,\sigma_t]=\theta F_t$, and $F_0=\|f\|_2^2$. Let $D_{t+1}=F_{t+1}-\theta F_t$. At step $t$ all cards except the two exchanged ones move from state $j$ to $j+1$. Therefore $F_{t+1}$ differs from a $\sigma_t$-measurable quantity by at most $4\|f\|_\infty^2/n$, and $|D_{t+1}|\le8\|f\|_\infty^2/n$. The $D_s$ are orthogonal martingale differences and $F_t-\theta^tF_0=\sum_{s<t}\theta^{t-1-s}D_{s+1}$, so
-\[
- \E|F_t-\theta^tF_0|^2\le\frac{64\|f\|_\infty^4}{n^2(1-\kappa_n^2)}\le\frac{C_6}{n},
-\]
-because $1-\kappa_n^2\ge1-\kappa_n\ge a/(2n)$ for large $n$. This martingale bound replaces the bound $\E|F_t|^2\le(\kappa_n^{2t}+(12t+n)/n^2)\|f\|_\infty^4$ of~\cite[Lemma~2.7]{MPS04b}, obtained there by coupling; the method is that of Wilson~\cite{Wil04}, and its use for this test function was suggested in~\cite[Section~1]{MPS04b}. Under $U$ the states $(X_t(c))_c$ form a uniform bijection of $\Z_n$. Since $\sum_jf(j)=0$, sampling without replacement gives $\E_UF=0$ and $\E_U|F|^2=\|f\|_2^4/(n-1)$~\cite[Lemma~2.3]{MPS04b}.
-
-Choose $\omega$ with $|\omega|=1$ and $\omega\theta^t>0$, and let $\phi=\Re(\omega F_t)$, a real function of $\sigma_t$. Its means under $\mu_t$ and $U$ differ by $\Delta=\kappa_n^t\|f\|_2^2$, and its variances satisfy $v_1\le C_6/n$ and $v_2\le\|f\|_2^4/(n-1)$. As in the proof of~\cite[Theorem~1.1]{MPS04b}, put $\eta=(\mu_t+U)/2$, $g_1=d\mu_t/d\eta$, $g_2=dU/d\eta$, and $\phi_0$ the midpoint of the two means. Cauchy--Schwarz gives
-\[
- \Delta^2=\Big(\int(\phi-\phi_0)(g_1-g_2)\,d\eta\Big)^2\le\int(\phi-\phi_0)^2(g_1+g_2)\,d\eta\int|g_1-g_2|\,d\eta=\Big(v_1+v_2+\frac{\Delta^2}2\Big)\,2d_n(t).
-\]
-Hence $d_n(t)\ge\Delta^2/(\Delta^2+2v_1+2v_2)=\big(1+2(v_1+v_2)/\Delta^2\big)^{-1}$, and $2(v_1+v_2)/\Delta^2\le C_8/(n\kappa_n^{2t})$ once $\|f\|_2^2$ is bounded below.
-\end{proof}
-
-\begin{remark}
-The script \texttt{code/constants.py} evaluates $\int_0^1|\phi|^2=0.239366958772274=1/(2x)$ for $\phi(u)=((1+\zeta)e^{-\zeta u}-1)/\zeta$, so that $\|f\|_2^2\to|\zeta|^2/(2x)$.
-\end{remark}
-
-\section{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:constant}}\label{sec:proofmain}
-
-Let $t=\lfloor t_n+cn\rfloor$. Proposition~\ref{prop:upper} gives~\eqref{eq:upper}, because $(1-2/n)^{2t}\to0$, and Lemma~\ref{lem:plancherel} gives the bound on $\limsup d_n(t)$. By Lemma~\ref{lem:roots}(iii), $n\kappa_n^{2t}\to e^{-2ac}$, so Proposition~\ref{prop:lower} gives~\eqref{eq:lower} with $C_8$ in place of $C$. Take $C=\max(C',C_8)$. For $0<\eta<1$ and any fixed $c$ we have $\lfloor(1-\eta)t_n\rfloor\le\lfloor t_n+cn\rfloor\le\lceil(1+\eta)t_n\rceil$ for large $n$. Since $d_n$ is nonincreasing, $\liminf_nd_n(\lfloor(1-\eta)t_n\rfloor)\ge(1+Ce^{2ac})^{-1}$ and $\limsup_nd_n(\lceil(1+\eta)t_n\rceil)\le\frac12(2(\exp(Ce^{-2ac})-1))^{1/2}$ for every $c$. Letting $c\to-\infty$, respectively $c\to\infty$, proves the cutoff statement. Theorem~\ref{thm:main} holds from every starting arrangement because $d_n$ does not depend on it.
-
-For Corollary~\ref{cor:constant}, cutoff at $C^*n\log n$ in the sense of~\cite[Section~4, item~1]{MPS04b} holds with $C^*=1/(2a)$, and $1/(2a)=(2|\Re\zeta+1|)^{-1}$; the constant is unique since cutoff locations are unique up to $1+o(1)$. The nonzero roots of $e^z=1+z$ are $z_j,\bar z_j$, $j\ge1$, by Lemma~\ref{lem:roots}(i), and $\bar z_j$ has the same real part as $z_j$. For $j\ge2$ the same lemma gives $e^{\Re z_j}=|1+z_j|>4\pi>|1+\zeta|=e^{x}$, so $\Re z_j>x$ and $(2|\Re z_j+1|)^{-1}=1/(2(1+\Re z_j))<1/(2a)=C^*$; for instance $1/(2(1+\Re z_2))=0.1365$ by Remark~\ref{rem:constants}. Hence $\zeta,\bar\zeta$ are exactly the nonzero roots with the smallest real part, and the lower bound of~\cite[Theorem~1.1]{MPS04b}, which is $(1+o(1))\,n\log n/(2|\Re z+1|)$ for the root $z$ used, is largest for them. Choose $c_2$ with $\frac12(2(\exp(Ce^{-2ac_2})-1))^{1/2}<\frac12$; then $t_{\mathrm{mix}}(1/2)\le t_n+c_2n$ for large $n$. For $\varepsilon>0$ let $c_1(\varepsilon)=\frac1{2a}\log\frac{1-2\varepsilon}{2C\varepsilon}$. For $c<c_1(\varepsilon)$ we have $(1+Ce^{2ac})^{-1}>2\varepsilon$, so $d_n(\lfloor t_n+cn\rfloor)>\varepsilon$ for large $n$, and since $d_n$ is nonincreasing, $t_{\mathrm{mix}}(\varepsilon)>t_n+cn-1$. Hence $\liminf_n(t_{\mathrm{mix}}(\varepsilon)-t_{\mathrm{mix}}(1/2))/n\ge c_1(\varepsilon)-c_2\to\infty$ as $\varepsilon\downarrow0$. \qed
+Taking \(t=\lceil n\log k/(2\gamma)+cn\rceil\) with fixed \(c\ge1\)
+gives \(kL^{2t}=e^{-2\gamma c+o(1)}\) uniformly in \(k\).
+The possible sign contribution tends to zero. Thus (21) gives
+another proof of the variation upper bounds by Cauchy--Schwarz.
 
 \section*{Open problems}
 
 \begin{enumerate}
-\item\label{prob:profile} \emph{The limit profile.} Let $I_n=\frac1n\sum_{i,j}(nM^t(i,j)-1)^2$ with $t=\lfloor t_n+cn\rfloor$. Is $d_n(t)=2\Phi(\sqrt{I_n}/2)-1+o(1)$, with $\Phi$ the standard normal distribution function? If so, the phase of $(q\gamma_n)^t$, which turns by about $-y$ every $n$ steps, enters through $I_n$, and $d_n(\lfloor t_n+cn\rfloor)$ should have no limit at fixed $c$. The proof stops at two places. On the upper side, Proposition~\ref{prop:block} bounds level $m$ only up to a factor $C_2^m$ per block, so~\eqref{eq:upper} gives a factorial majorant $(Ce^{-2ac})^m/m!$ for the level energies rather than their values. On the lower side, Proposition~\ref{prop:lower} uses a single linear statistic and only its first two moments. Identifying the profile would need the energy of each fixed level $m$ up to $o(1)$, together with a central limit theorem for the likelihood ratio projected on levels up to order $\log n$.
+\item \emph{The limit profile.} Theorem~\ref{th:full-cutoff} places the
+variation distance at time \(n\log n/(2\gamma)+cn\) between two
+functions of \(c\), but does not identify its limit. The upper bound
+passes through the chi-squared distance with an absolute constant
+\(C\), and the lower bound uses only the mean and variance of the
+statistic \(F_0\) of Section~\ref{sec:lower}. Finding the profile
+would need the joint limit law of the leading Fourier coefficients.
 
-\item\label{prob:sep} \emph{Separation and $\ell^\infty$ cutoff.} Write $\mu_{2t}=\mu''*\mu_t$, where $\mu''$ is the law of steps $t,\dots,2t-1$. Cauchy--Schwarz gives $\max_g|n!\mu_{2t}(g)-1|\le\chi(\mu'',U)\chi(\mu_t,U)$. Since Proposition~\ref{prop:upper} holds from every phase, the separation distance and the $\ell^\infty$ distance are $o(1)$ after $(1+\eta)\,n\log n/a$ steps. Is there cutoff for these distances at $n\log n/a$? The proof stops at the lower bound: the second-moment argument of Proposition~\ref{prop:lower} controls the total variation distance only, and a lower bound for separation needs a permutation whose probability remains far below $1/n!$ up to time $(1-\eta)\,n\log n/a$.
+\item \emph{Other scan orders.} Mossel, Peres and Sinclair treat
+semi-random transposition shuffles in which the deterministic
+position follows an arbitrary sequence \cite{mps}. Is there cutoff
+when each sweep visits the positions in a fresh random order, or in
+a fixed order other than the cyclic one, and at what time? The proof
+here removes the scan by rotating all positions, which uses the
+cyclic order, and the constant \(\zeta\) comes from the one-card
+kernel of that order.
 
-\item\label{prob:insertion} \emph{Card-cyclic-to-random insertion.} For the shuffle that removes card $t\bmod n$ and reinserts it at a uniform position, introduced by Pinsky~\cite{Pin15}, Morris, Ning and Peres proved pre-cutoff, with lower bound $(1/(2a)-o(1))\,n\log n$ (\cite[Theorem~1 and the Remark after Theorem~2]{MNP14}, arXiv version), and the preprint~\cite{Shm26} raises the lower constant to $1/(2x)\approx0.2394$. Does that shuffle have cutoff, and if so at which constant? The method of this paper stops at Lemma~\ref{lem:star}. When the active card is unmarked, an insertion shifts every marked card between the old and the new position of the active card, so one step can move many marked cards; when the active card is marked, its moves to the unmarked positions also shift other marked cards, so they no longer form the harmonic sum over one coordinate that cancels in Lemma~\ref{lem:star}. Without the two-term star rule neither the expansion of Section~\ref{sec:block} nor the content bound of Lemma~\ref{lem:content}, which concerns transpositions, applies as stated.
+\item \emph{Separation and \(L^\infty\).} Does the shuffle have cutoff
+in separation distance, and at the same time? The estimates here
+are in \(L^2\); a separation bound needs a lower bound on
+\(\mu^{*t}(g)/U(g)\) for every \(g\), which Theorem~\ref{th:entropy}
+does not give.
 
-\item\label{prob:orders} \emph{Other scan orders.} If every sweep visits the positions in the same fixed order, relabelling the positions reduces the shuffle to the cyclic one. Suppose instead that each sweep visits the positions in an independent uniformly random order; this is the first example in~\cite[Section~4, item~4]{MPS04b}, where it is asked whether the mixing time is at least $cn\log n$. Does this shuffle have cutoff, and at which constant, in the annealed version (the orders are part of the randomness) and in the quenched version (for almost every fixed sequence of orders)? More generally, Mossel, Peres and Sinclair asked which rule $\{L_t\}$ maximizes the mixing time~\cite[Section~4, item~3]{MPS04b}. The proof stops at Proposition~\ref{prop:onecard}: for varying orders the one-card chain is time-inhomogeneous and has no spectral decomposition like~\eqref{eq:specdec}. Lemmas~\ref{lem:sweepstart} and~\ref{lem:wordbound} and Proposition~\ref{prop:sweep} use only that each sweep visits every position once, and they remain valid.
+\item \emph{Explicit thresholds.} The statements hold for all
+sufficiently large \(n\), with absolute constants. The thresholds come
+from the uniform approximation of the one-card eigenvalues by
+\(e^{\zeta/n}\) and from Riemann sums, and neither is made explicit.
+Explicit values of \(n_0\), \(C\), \(c_*\) and \(C_*\) would let the
+theorem be checked against exact computation on small decks.
 
-\item\label{prob:effective} \emph{Effective bounds.} Give explicit $n_*$ and $K$ with $d_n(t_n+Kn)\le1/4$ for all $n\ge n_*$. The proof does not yield them: $n_0$ in Lemma~\ref{lem:roots}(iii) comes from Hurwitz's theorem, and Proposition~\ref{prop:block} needs $n$ so large that $n^{-0.12}\log n$ is small and that $L=4$ is at most $(\log n)/128$, that is, $n\ge e^{512}$. Making the argument effective at moderate $n$ would need explicit root localization for $p_n$ and a version of the tensor expansion with blocks of bounded length.
+\item \emph{Partial sweeps.} The entropy bounds of
+Theorem~\ref{th:entropy} start at \(t\ge n\), after the first sweep.
+Before the first sweep some cards have not yet been scanned, and the
+row bounds of Section~\ref{sec:entropy} do not apply. What is the
+behaviour of the worst-case relative entropy for \(t<n\)?
 \end{enumerate}
 
-\section*{Acknowledgments and funding}
+\section*{Code and data availability}
+{\raggedright The proofs use no computer code. The source files and the compiled paper are at
+\texttt{https://github.com/yspennstate/\allowbreak cyclic-to-random-transposition-cutoff}. The folder \texttt{code} there
+holds scripts that compute \(\zeta\) and check several identities numerically on small decks; their outputs are in
+\texttt{data}.\par}
 
-The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+\section*{Acknowledgments}
+This work was done with AI agents, OpenAI Codex and Claude (Anthropic), working within the author's Math Brain project~\cite{brain}. Their roles are set out in the declaration below.
 
-The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
-
-\section*{Data and code availability}
-
-The programs of Remarks~\ref{rem:constants}, \ref{rem:onecard}, \ref{rem:identities}, \ref{rem:expansioncheck} and~\ref{rem:GMcheck} are in the directory \texttt{code/} accompanying this paper, and their outputs are in \texttt{data/}. They compute the constants $\zeta$, $a$ and $1/(2a)$, check the one-card spectral decomposition and density ratios, verify the algebraic identities of Sections~\ref{sec:harmonic} and~\ref{sec:block} on small decks, and verify the Goldstein--Moews bound and the one-sweep collision probabilities for $n\le8$. The source of this paper, the programs and their outputs are in the repository \url{https://github.com/yspennstate/cyclic-to-random-transposition-cutoff}.
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
 
 \section*{Declaration of competing interest}
-
 The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
 
 \section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the project, its goals and its list of problems, from which the cutoff question for the cyclic-to-random transposition shuffle~\cite{mps,lp} was taken, and directed the work of the agents. Results known before this work are those of Mossel, Peres and Sinclair~\cite{mps}, Ganapathy~\cite{ganapathy} and Saloff-Coste and Z\'u\~niga~\cite{saloffzuniga}, as cited; the cutoff with a window of order $n$ in Theorem~\ref{th:full-cutoff}, the results on tracked cards and the entropy bounds are new. The agents worked within the Math Brain project~\cite{brain}. An OpenAI Codex agent developed the proofs and wrote the paper. A second Codex agent, working independently as a referee, read the full proof. Claude (Anthropic) checked the argument, computed the spectrum of the chain on small decks as a consistency check, and edited the exposition. No proof assistant was used. The human author directed and authorized the release of this paper, stands behind every mathematical claim, citation and any remaining error, and assumes full and sole scholarly responsibility. Claude (Anthropic, Fable) rewrote the exposition.
 
-The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorem~\ref{thm:main}, Corollary~\ref{cor:constant} and their proofs were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text and the programs of the remarks. No proof assistant was used. The question and the lower-bound location are due to Mossel, Peres and Sinclair~\cite{MPS04b}, as are the one-card eigenfunctions and the test function. The multiplicity bound for exchange shuffles is due to Goldstein and Moews~\cite{GM03}, the content spectrum to Jucys~\cite{Juc74}, Murphy~\cite{Mur81} and Okounkov and Vershik~\cite{VO05}, the upper bound lemma to Diaconis and Shahshahani~\cite{DS81}, and the martingale variance method to Wilson~\cite{Wil04}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{arfaaenestoridi} S. Arfaee and E. Nestoridi.
+Shuffling via sums of Jucys--Murphy elements.
+\href{https://arxiv.org/abs/2504.07918}{arXiv:2504.07918v2}, 2026.
 
+\bibitem{diaconisshahshahani} P. Diaconis and M. Shahshahani.
+Generating a random permutation with random transpositions.
+\emph{Z. Wahrsch. Verw. Gebiete} 57 (1981), 159--179.
 
-\begin{thebibliography}{99}
+\bibitem{ganapathy} M. K. Ganapathy. Robust mixing.
+\emph{Electronic Journal of Probability} 12 (2007), 262--299.
+\href{https://doi.org/10.1214/EJP.v12-398}{doi:10.1214/EJP.v12-398}.
+\bibitem{goldsteinmoews} D. Goldstein and D. Moews. The identity is the
+most likely exchange shuffle for large \(n\).
+\emph{Aequationes Mathematicae} 65 (2003), 3--30.
+\href{https://arxiv.org/abs/math/0010066}{arXiv:math/0010066}.
+\bibitem{lp} D. A. Levin and Y. Peres, with contributions by
+E. L. Wilmer. \emph{Markov Chains and Mixing Times}, second edition.
+AMS, 2017. \href{https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf}{Book}.
+\bibitem{mps} E. Mossel, Y. Peres, and A. Sinclair.
+Shuffling by semi-random transpositions. Proc. FOCS 2004, 572--581.
+\href{https://www.stat.berkeley.edu/~mossel/publications/rc4_focs.pdf}
+{Conference version},
+\href{https://arxiv.org/abs/math/0404438}{arXiv:math/0404438}.
+\bibitem{mironov} I. Mironov. (Not so) random shuffles of RC4.
+In \emph{Advances in Cryptology -- CRYPTO 2002}, Lecture Notes in
+Comput. Sci. 2442, Springer, 2002, 304--319.
 
-\bibitem{AD86}
-D.~Aldous and P.~Diaconis,
-\emph{Shuffling cards and stopping times},
-Amer.\ Math.\ Monthly \textbf{93} (1986), no.~5, 333--348. \url{https://doi.org/10.1080/00029890.1986.11971821}
+\bibitem{namnestoridi} D. Nam and E. Nestoridi. Cutoff for the
+cyclic adjacent transposition shuffle.
+\href{https://arxiv.org/abs/1805.10508}{arXiv:1805.10508}, 2018.
 
-\bibitem{CGHJK96}
-R.~M.~Corless, G.~H.~Gonnet, D.~E.~G.~Hare, D.~J.~Jeffrey and D.~E.~Knuth,
-\emph{On the Lambert $W$ function},
-Adv.\ Comput.\ Math.\ \textbf{5} (1996), 329--359. \url{https://doi.org/10.1007/BF02124750}
-
-\bibitem{Dia88}
-P.~Diaconis,
-\emph{Group Representations in Probability and Statistics},
-IMS Lecture Notes--Monograph Series \textbf{11}, Institute of Mathematical Statistics, Hayward, CA, 1988.
-
-\bibitem{DS81}
-P.~Diaconis and M.~Shahshahani,
-\emph{Generating a random permutation with random transpositions},
-Z.\ Wahrsch.\ Verw.\ Gebiete \textbf{57} (1981), 159--179. \url{https://doi.org/10.1007/BF00535487}
-
-\bibitem{Gan07}
-M.~K.~Ganapathy,
-\emph{Robust mixing},
-Electron.\ J.\ Probab.\ \textbf{12} (2007), 262--299. \url{https://doi.org/10.1214/EJP.v12-398}
-
-\bibitem{GM03}
-D.~Goldstein and D.~Moews,
-\emph{The identity is the most likely exchange shuffle for large $n$},
-Aequationes Math.\ \textbf{65} (2003), 3--30. \url{https://doi.org/10.1007/s000100300001}; arXiv:math/0010066.
-
-\bibitem{Jam78}
-G.~D.~James,
-\emph{The Representation Theory of the Symmetric Groups},
-Lecture Notes in Math.\ \textbf{682}, Springer, Berlin, 1978.
-
-\bibitem{Juc74}
-A.-A.~A.~Jucys,
-\emph{Symmetric polynomials and the center of the symmetric group ring},
-Rep.\ Math.\ Phys.\ \textbf{5} (1974), 107--112. \url{https://doi.org/10.1016/0034-4877(74)90019-6}
-
-\bibitem{Mir02}
-I.~Mironov,
-\emph{(Not so) random shuffles of RC4},
-in: Advances in Cryptology -- CRYPTO 2002, Lecture Notes in Comput.\ Sci.\ \textbf{2442}, Springer, 2002, 304--319. \url{https://doi.org/10.1007/3-540-45708-9_20}
-
-\bibitem{MNP14}
-B.~Morris, W.~Ning and Y.~Peres,
-\emph{Mixing time of the card-cyclic-to-random shuffle},
-Ann.\ Appl.\ Probab.\ \textbf{24} (2014), 1835--1849. \url{https://doi.org/10.1214/13-AAP964}; arXiv:1207.3406v1.
-
-\bibitem{MPS04a}
-E.~Mossel, Y.~Peres and A.~Sinclair,
-\emph{Shuffling by semi-random transpositions},
-arXiv:math/0404438v1, 2004.
-
-\bibitem{MPS04b}
-E.~Mossel, Y.~Peres and A.~Sinclair,
-\emph{Shuffling by semi-random transpositions},
-in: 45th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2004), IEEE, 2004, 572--581. \url{https://doi.org/10.1109/FOCS.2004.60}
-
-\bibitem{Mur81}
-G.~E.~Murphy,
-\emph{A new construction of Young's seminormal representation of the symmetric groups},
-J.\ Algebra \textbf{69} (1981), 287--297. \url{https://doi.org/10.1016/0021-8693(81)90205-2}
-
-\bibitem{NN19}
-S.~Nam and E.~Nestoridi,
-\emph{Cutoff for the cyclic adjacent transposition shuffle},
-Ann.\ Appl.\ Probab.\ \textbf{29} (2019), 3861--3892. \url{https://doi.org/10.1214/19-AAP1495}
-
-\bibitem{Pin12}
-R.~G.~Pinsky,
-\emph{Cyclic to random transposition shuffles},
-preprint, 2012, arXiv:1204.2081.
-
-\bibitem{Pin15}
-R.~G.~Pinsky,
-\emph{Probabilistic and combinatorial aspects of the card-cyclic to random insertion shuffle},
-Random Structures Algorithms \textbf{46} (2015), 362--390. \url{https://doi.org/10.1002/rsa.20505}; arXiv:1105.3618.
-
-\bibitem{Pym13}
-R.~Pymar,
-\emph{Partial mixing of semi-random transposition shuffles},
-preprint, 2013, arXiv:1302.2601.
-
-\bibitem{SCZ07}
-L.~Saloff-Coste and J.~Z\'u\~niga,
-\emph{Convergence of some time inhomogeneous Markov chains via spectral techniques},
-Stochastic Process.\ Appl.\ \textbf{117} (2007), 961--979. \url{https://doi.org/10.1016/j.spa.2006.11.004}
-
-\bibitem{Shm26}
-Y.~Shmalo,
-\emph{An improved lower bound for the card-cyclic-to-random shuffle},
-preprint, 2026, Zenodo, doi:10.5281/zenodo.24291928.
-
-\bibitem{Thorp65}
-E.~O.~Thorp,
-Problem E1763, Amer.\ Math.\ Monthly \textbf{72} (1965), no.~2, 183, in \emph{Elementary Problems: E1757--E1765}, 182--183. \url{https://doi.org/10.2307/2310993}
-
-\bibitem{VO05}
-A.~M.~Vershik and A.~Yu.~Okounkov,
-\emph{A new approach to the representation theory of the symmetric groups.~II},
-arXiv:math/0503040v3, 2005; revised translation of A.~Okounkov and A.~Vershik, \emph{A new approach to representation theory of symmetric groups}, Selecta Math.\ (N.S.) \textbf{2} (1996), 581--605. \url{https://doi.org/10.1007/BF02433451}
-
-\bibitem{Wil04}
-D.~B.~Wilson,
-\emph{Mixing times of lozenge tiling and card shuffling Markov chains},
-Ann.\ Appl.\ Probab.\ \textbf{14} (2004), 274--325. \url{https://doi.org/10.1214/aoap/1075828054}
-
-\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
-\url{https://github.com/yspennstate/brain-framework-public}.
-
-\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
-\url{https://github.com/yspennstate/math-brain-public}.
-
-\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
-research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
-Zenodo, doi:10.5281/zenodo.24150837.
-
+\bibitem{pinsky} R. G. Pinsky. Cyclic to random transposition shuffles.
+\href{https://arxiv.org/abs/1204.2081}{arXiv:1204.2081}, 2012.
+\bibitem{pymar} R. Pymar. Partial mixing of semi-random transposition
+shuffles. \href{https://arxiv.org/abs/1302.2601}{arXiv:1302.2601}, 2013.
+\bibitem{saloffzuniga} L. Saloff-Coste and J. Z\'u\~niga.
+Convergence of some time inhomogeneous Markov chains via spectral techniques.
+\emph{Stochastic Process. Appl.} 117 (2007), 961--979.
+\href{https://doi.org/10.1016/j.spa.2006.11.004}{doi:10.1016/j.spa.2006.11.004}.
+\bibitem{vershikokounkov} A. M. Vershik and A. Okounkov.
+A new approach to the representation theory of the symmetric groups. II.
+\href{https://arxiv.org/abs/math/0503040}{arXiv:math/0503040}, 2005.
+\bibitem{brain} Y.~Shmalo, \emph{Math Brain, shared, auditable memory for multi-agent mathematical research}, preprint (2026), \href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837}.
 \end{thebibliography}
 
+\section*{Symbols}
+\begingroup
+\symbolrow{\(n,t,s,k,m,c\)}{Deck size, step counts, tuple size or shape deficit, component size, and window offset}
+\symbolrow{\(D_n,S_n,R,R_1,R_k,J\)}{Sites, symmetric group, rotation on sites and functions, and uniform swap partner}
+\symbolrow{\(\mu,U,d_n(t),t_n(\epsilon),\chi^2\)}{Increment law, uniform deck law, variation distance, mixing time, and chi-squared distance}
+\symbolrow{\(\zeta,\zeta_2,v,\gamma\)}{First two upper roots of \(e^z=1+z\), \(\Rea\zeta\), and \(1+v\)}
+\symbolrow{\(P,\Pi,V,a,b,T,F,Q_0\)}{One-card kernel, constant projection, centered site space, \(1-1/n\), \(1/n\), normalized centered kernel, complementary projection, and centered site-0 projection}
+\symbolrow{\(x,y,j_*\)}{Initial and terminal one-card sites and candidate time of the last reset}
+\symbolrow{\(e_x,\lambda_n,\rho,r,r_n,z,z_n,h,h_n\)}{Centered point vector, leading eigenvalue and normalized modulus, one-card polynomial roots and rescalings, and limiting and finite rescaled polynomials}
+\symbolrow{\(\lambda_r,f_r,E_r,d,R_0,U_1,u,w\)}{One-card eigenvalue, eigenfunction, spectral projection, root modulus, residual sweep bound, uniform site law, and scaled sites}
+\symbolrow{\(\pi,F_0,B,f,c_0\)}{Deck, deck score, initial score, site eigenfunction, and positive lower-bound constant}
+\symbolrow{\(\nu,\nu_1,\nu'_1,\bar\nu,d_\nu,f^{\bar\nu},\rho_\nu,L_\nu\)}{Shape, longest row and column, lower diagram, irreducible dimension, tableau count, representation, and Fourier matrix}
+\symbolrow{\(N(\pi),q(\pi),I_q,J_n\)}{One-sweep multiplicity, cycle count, involution count, and Jucys--Murphy element}
+\symbolrow{\(d,\mathcal P,N_{\mathcal P},q_{\rm out}(d),H(d)\)}{Partner map, partition of output cycles, its multiplicity, output cycle count, and product of connected bounds}
+\symbolrow{\(\mathrm{Cat}_m,\mathcal C(s),A_m,B_m,H_{m,l}\)}{Catalan number and series, tree and unicycle bounds, and connected map count by size and directed cycle length}
+\symbolrow{\(\mathcal A,\mathcal B,a_m,b_m,\mathcal F,G,b_{\mathrm{cmp}}\)}{Weighted component series, their coefficients, involution series, normal variable, and upper rate \(\log 4-1\)}
+\symbolrow{\(j_\nu,j_0,\kappa\)}{Smaller deficit, deficit threshold, and scale parameter}
+\symbolrow{\(H_k^\circ,W_k,S,T_k,E_k,x^{i\to0}\)}{Centered tuple space, its distinct-tuple subspace, swap average, sum of exchanges of occupied coordinates, active-site mask, and tuple with coordinate \(i\) replaced by 0}
+\symbolrow{\(\ell,a_{k,\ell},S_{k,\ell},Y,Z,p,q_*\)}{Sign-twist offset, normalization, normalized swap, normalized rotating kernel, tensor kernel, replacement weight, and active diagonal weight}
+\symbolrow{\(C_s,C_*,h,w,b\)}{Extended unnormalized site operator, its sweep, number of active centers, product of active multipliers, and a record's row}
+\symbolrow{\(H^-,W,\mathbf E,\mathbf E_\pm,V_0,\delta_1\)}{One- and two-coordinate local operators, leading spectral projections, residual space, and residual decay constant}
+\symbolrow{\(\|\cdot\|_\sharp,\|\cdot\|_{\sharp,*},K,m_\sharp,M_\sharp\)}{Adapted norm and its dual norm, Gram operator, and lower and upper bounds for its eigenvalues}
+\symbolrow{\(\delta_x,B_*,b_{j,x},w_x,r_x,u_x,P_k\)}{Point mass, residual projection, survival indicator, site weight, error, scaled Riesz vector, and projection onto \(W_k\)}
+\symbolrow{\(\alpha,Q_{\mathrm a},Q_{\mathrm r},E_{\mathrm a},E_{\mathrm r},d_0\)}{Input activity functional, activity and residual projections in one and \(k\) coordinates, and one-coordinate projection distance}
+\symbolrow{\(f_2,g,h,h_i\)}{Pair input, sum of its two active slices, test vector, and its output activity components}
+\symbolrow{\(\|b\|_1,\|b\|_2,\|b\|_\infty\)}{Sum of absolute entries, Euclidean norm, and maximum absolute entry of a row}
+\symbolrow{\(D_\perp,D_\mathrm{err},\sigma,x,y\)}{Orthogonal-output defect, replacement error, ratio \(k/n\), and two activity norms}
+\symbolrow{\(X,p_{X,t},U_{n,k},d_{n,k},t_{n,k}\)}{Starting set, law of the tracked positions, uniform tuple law, worst-case distance and mixing time}
+\symbolrow{\(H_X,A_X,D_X,j,B,F_X,m\)}{Pointwise stabilizer, its average, restriction to tracked sites, row deficit, extended sweep, restricted score and its mean}
+\symbolrow{\((k)_h,A,B,h,b,\phi,\tau,M_{A,B}\)}{Falling factorial, exchange centers, observed subset, their sizes, partial and full label assignments, and weighted multiplicity in Section 9}
+\symbolrow{\(X_0,Y_0,v_{A,B},r(y),u,\|\cdot\|_w\)}{Initial and terminal sites, row for fixed index sets, intersection size, degree ratio and weighted row norm}
+\symbolrow{\(D,L,H_{n,k}(t),V_j(t)\)}{Relative entropy, leading one-card modulus, entropy scale and observed contribution at smaller deficit \(j\)}
+\symbolrow{\(s,s_0,z,J_*,G,M,r\)}{Time in sweeps, fixed threshold, \(kL^{2t}\), degree threshold, real score, summand bound and exponential parameter}
+\symbolrow{\(C,C',C_1,C_2,C_3,C_\kappa,O(\cdot),\|\cdot\|_{\mathrm{HS}}\)}{Uniform constants, order bounds, and Hilbert--Schmidt norm}
+\endgroup
 \end{document}

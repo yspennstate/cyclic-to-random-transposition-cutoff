@@ -1,4 +1,4 @@
-# Cutoff for the cyclic-to-random transposition shuffle
+# Cutoff for cyclic-to-random transpositions
 
 Yitzchak Shmalo
 
